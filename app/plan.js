@@ -67,7 +67,7 @@
   /* Questions never asked, starting with topics you say you know. */
   PM.unproven = (max, r, subject) => {
     const s = st(), open = PM.questions.filter(q => !s.items['q:' + q.id] && !flagged('q:' + q.id) && (!subject || PM.topic[q.topic].subject === subject));
-    const want = q => (s.scan[q.topic] === 2 ? 0 : s.scan[q.topic] === 1 ? 2 : 4) + (s.topics[q.topic] ? 1 : 0) + Math.abs(q.depth - 3) * 0.3 + r.next();
+    const want = q => 4 - 2 * (s.scan[q.topic] || 0) + (s.topics[q.topic] ? 1 : 0) + Math.abs(q.depth - 3) * 0.3 + r.next();
     const seen = {}; return open.map(q => [want(q), q]).sort((a, b) => a[0] - b[0]).map(x => x[1]).filter(q => !seen[q.topic] && (seen[q.topic] = 1)).slice(0, max).map(q => 'q:' + q.id);
   };
 
@@ -285,12 +285,13 @@
     return Object.entries(by).map(([k, l]) => { const right = l.filter(x => x[0]); const depth = k === 'places' ? null : Math.max(0, Math.min(5, l.reduce((s, [ok, d]) => s + (ok ? d : d - 1.6), 0) / l.length)); return { name: k === 'places' ? 'Finding places' : PM.clusters[k].name, subject: k === 'places' ? '' : PM.clusters[k].subject, known: right.length, of: l.length, value: depth == null ? right.length / l.length : depth / 5, level: depth == null ? '' : PM.LEVELS[PM.level(depth)] }; });
   };
 
+  /* The scan goes through every topic, mixed with some that do not exist. Every answer is in the record at once, so the place in the list is simply the first one without an answer. */
   P.scan = {
-    PAGE: 10,
-    make: () => { const s = st(), r = PM.rng('scan-order'), all = r.shuffle(PM.topics.map(t => ({ id: t.id, name: t.name })).concat(PM.foils.map(f => ({ id: 'foil:' + f, name: f, f: 1 })))); return { kind: 'scan', list: all.filter(x => x.f ? !(x.id in s.foils) : !(x.id in s.scan)), i: 0 }; },
-    size: p => Math.ceil(p.list.length / P.scan.PAGE) + 1, at: p => p.i, title: () => 'Quick scan', minutes: p => Math.max(1, Math.round((p.list.length - p.i * P.scan.PAGE) * 0.028)),
-    card: p => { const page = p.list.slice(p.i * P.scan.PAGE, (p.i + 1) * P.scan.PAGE); if (page.length) return { t: 'scan', page, left: p.list.length - p.i * P.scan.PAGE }; return p.end ? null : { t: 'scandone' }; },
-    next: (p, res, card) => { if (card.t === 'scandone') { p.end = true; } else for (const x of card.page) log('scan', x.f ? { p: x.id, r: res[x.id] || 0, f: 1 } : { p: x.id, r: res[x.id] || 0 }); p.i++; }
+    make: () => { const s = st(), r = PM.rng('scan-order'), all = r.shuffle(PM.topics.map(t => ({ id: t.id, name: t.name })).concat(PM.foils.map(f => ({ id: 'foil:' + f, name: f, f: 1 })))); return { kind: 'scan', list: all.filter(x => x.f ? !(x.id in s.foils) : !(x.id in s.scan)) }; },
+    said: x => (x.f ? st().foils : st().scan)[x.id], place: p => { const i = p.list.findIndex(x => P.scan.said(x) == null); return i < 0 ? p.list.length : i; }, left: p => p.list.length - P.scan.place(p),
+    size: p => p.list.length + 1, at: p => P.scan.place(p) + (p.end ? 1 : 0), title: () => 'Quick scan', minutes: p => Math.max(1, Math.round(P.scan.left(p) * 0.028)),
+    card: p => P.scan.left(p) ? { t: 'scan', p } : p.end ? null : { t: 'scandone' },
+    next: (p, res, card) => { if (card.t === 'scandone') { p.end = true; return; } const x = p.list[res.at]; log('scan', x.f ? { p: x.id, r: res.r, f: 1 } : { p: x.id, r: res.r }); }
   };
   PM.scanLeft = () => PM.topics.filter(t => !(t.id in st().scan)).length;
 
@@ -307,7 +308,7 @@
   PM.ideas = (n, seed) => {
     const s = st(), day = today(), r = PM.rng(seed), book = t => (PM.books[t.subject] || []).find(b => b.topics && b.topics.includes(t.id));
     const inOrder = new Set(PM.subjects.map(S => PM.nextTopic(S.id)).filter(Boolean).map(t => t.id)), covered = new Set(PM.lessons.filter(L => !(s.lessons[L.id] || {}).done).flatMap(L => L.topics).concat(PM.placeSets.map(x => x.topic), PM.skills.map(x => x.topic)));
-    const open = PM.allTopics(s).filter(t => (t.custom || PM.focus(t.subject) > 0) && !covered.has(t.id) && !s.notes.some(x => x.topic === t.id)).map(t => { const b = book(t); return { t, b, w: PM.height(s, t.id, day) - PM.focus(t.subject) * 0.25 - (b ? 1.6 : 0) - (inOrder.has(t.id) ? 1.4 : 0) - (s.scan[t.id] === 1 ? 0.4 : 0) - (t.custom ? 3 : 0) + r.next() * 1.6 }; }).sort((a, b) => a.w - b.w), out = [];
+    const open = PM.allTopics(s).filter(t => (t.custom || PM.focus(t.subject) > 0) && !covered.has(t.id) && !s.notes.some(x => x.topic === t.id)).map(t => { const b = book(t); return { t, b, w: PM.height(s, t.id, day) - PM.focus(t.subject) * 0.25 - (b ? 1.6 : 0) - (inOrder.has(t.id) ? 1.4 : 0) - (s.scan[t.id] > 0 && s.scan[t.id] < 2 ? 0.4 : 0) - (t.custom ? 3 : 0) + r.next() * 1.6 }; }).sort((a, b) => a.w - b.w), out = [];
     for (const x of open) { if (out.length === n) break; if (!out.some(y => y.t.subject === x.t.subject || (x.t.custom && y.t.custom))) out.push(x); } /* at most one topic of one's own, so that the ordered program goes on */ return out.map(x => ({ topic: x.t, book: x.b || null }));
   };
 
@@ -399,7 +400,7 @@
   /* One damaged part must not hide the others. */
   const about = (p, what, instead) => { try { return P[p.kind][what](p); } catch (e) { return instead; } };
   PM.sessionLeft = x => x.parts.slice(x.at).reduce((s, p) => s + about(p, 'minutes', 1), 0);
-  PM.sessionPlan = x => x.parts.map((p, i) => ({ title: about(p, 'title', 'Cannot be shown'), minutes: about(p, 'minutes', 1), size: about(p, 'size', 1), at: about(p, 'at', 0), kind: p.kind, done: i < x.at }));
+  PM.sessionPlan = x => x.parts.map((p, i) => ({ title: about(p, 'title', 'Cannot be shown'), minutes: about(p, 'minutes', 1), size: about(p, 'size', 1), at: about(p, 'at', 0), left: p.kind === 'scan' ? about(p, 'left', 0) : 0, kind: p.kind, done: i < x.at }));
 
   /* ---------- the week ---------- */
   PM.week = d => { const s = st(), day = d || today(), w = PM.weekStart(day), goal = PM.store.setting('days', 5); const days = [0, 1, 2, 3, 4, 5, 6].map(i => ({ n: w + i, on: !!s.days[w + i], today: w + i === day })); return { days, done: days.filter(d => d.on).length, goal }; };

@@ -22,6 +22,9 @@
   const KEEP = { q: 0.85, p: 0.85, x: 0.85, c: 0.9, s: 0.9, u: 0.9 };
 
   PM.LEVELS = ['Unexplored', 'Recognize', 'Recall', 'Explain', 'Apply', 'Teach'];
+  /* What you may say about a topic before anything is proven: the number in the record (it never changes), the answer in the scan, the name on the map, and the height in the key of the map. */
+  PM.CLAIMS = [[0, 'New to me', 'Unexplored', -0.85], [1, 'Heard of it', 'Heard of', -0.5], [1.5, 'Know some of it', 'Know some of it', -0.33], [2, 'Could explain it', 'Claimed, not proven', -0.16]];
+  PM.claim = r => PM.CLAIMS.find(c => c[0] === r) || PM.CLAIMS[0];
   PM.LEVEL_NOTES = ['Nothing proven yet', 'You know it when you see it', 'You can bring it to mind unprompted', 'You can say how and why', 'You can use it on a problem you have not seen', 'You have proven it at depth, at least a month apart'];
   PM.level = h => h >= 4.3 ? 5 : h >= 3.4 ? 4 : h >= 2.5 ? 3 : h >= 1.5 ? 2 : h >= 0.4 ? 1 : 0;
 
@@ -134,7 +137,7 @@
   };
   /* How far to believe untested claims, from invented topics claimed and from claims later tested. */
   PM.claimTrust = st => {
-    const f = Object.values(st.foils); const fooled = f.length ? f.reduce((s, r) => s + (r === 2 ? 1 : r === 1 ? 0.4 : 0), 0) / f.length : 0;
+    const f = Object.values(st.foils); const fooled = f.length ? f.reduce((s, r) => s + (r === 2 ? 1 : r === 1.5 ? 0.7 : r === 1 ? 0.4 : 0), 0) / f.length : 0;
     let right = 0, n = 0; for (const id in st.scan) if (st.scan[id] === 2 && st.topics[id] && st.topics[id].right + st.topics[id].wrong) { n++; if (PM.level(st.topics[id].h) >= 2) right++; }
     const tested = (right + 3) / (n + 4);
     return clamp((1 - fooled) * tested, 0, 1);
@@ -142,9 +145,9 @@
   /* Elevation for the map: below 0 is sea, above 0 is land. */
   PM.elevation = (st, id, day, trust) => {
     const h = PM.height(st, id, day); if (h >= 0.4) return 0.06 + 0.94 * Math.pow(h / 5, 0.95);
-    const c = st.scan[id]; if (c === 2) return -0.34 + 0.24 * (trust == null ? PM.claimTrust(st) : trust); if (c === 1) return -0.5;
+    const c = st.scan[id]; if (c === 2 || c === 1.5) { const sure = -0.34 + 0.24 * (trust == null ? PM.claimTrust(st) : trust); return c === 2 ? sure : (sure - 0.5) / 2; } if (c === 1) return -0.5;
     if (h > 0 || st.lessons && Object.keys((st.topics[id] || { items: {} }).items).length) return -0.12;
     return -0.8;
   };
-  PM.standing = (st, id, day) => { const h = PM.height(st, id, day), l = PM.level(h); return l ? PM.LEVELS[l] : st.scan[id] === 2 ? 'Claimed, not proven' : st.scan[id] === 1 ? 'Heard of' : 'Unexplored'; };
+  PM.standing = (st, id, day) => { const h = PM.height(st, id, day), l = PM.level(h); return l ? PM.LEVELS[l] : PM.claim(st.scan[id])[2]; };
 })();

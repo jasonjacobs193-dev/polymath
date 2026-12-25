@@ -139,6 +139,6 @@
     /* on a phone the two are as far apart as they can be */
     const w = 520, h = 120, x = narrow(host) ? 22 : 46, far = narrow(host) ? 502 : 430; let line = false; const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': 'A cross on the left and a dot on the right' });
     const paint = () => svg.replaceChildren(...[seg(x - 12, 60, x + 12, 60, '--ink', 4), seg(x, 48, x, 72, '--ink', 4), line && seg(300, 60, w, 60, '--geo-river', 7), el('circle', { cx: far, cy: 60, r: 15, style: 'fill:var(--accent)' })].filter(Boolean));
-    const b = el('button', { type: 'button', class: 'plain', onclick: () => { line = !line; b.textContent = line ? 'Take the line away' : 'Put the dot on a line'; paint(); } }, 'Put the dot on a line'); host.append(svg, b, el('p', { class: 'soft' }, 'Once you have found the place, add the line and look again. Your brain does not leave a gap in it.'), narrow(host) && el('p', { class: 'soft' }, 'If you have to come too close to see it clearly, turn the phone on its side.')); paint();
+    const b = el('button', { type: 'button', class: 'plain', onclick: () => { line = !line; b.textContent = line ? 'Take the line away' : 'Put the dot on a line'; paint(); } }, 'Put the dot on a line'); host.append(svg, b, el('p', { class: 'soft' }, 'Once you have found the place, add the line and look again. Your brain does not leave a gap in it.'), ...(narrow(host) ? [el('p', { class: 'soft' }, 'If you have to come too close to see it clearly, turn the phone on its side.')] : [])); paint();
   };
 })();

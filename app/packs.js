@@ -215,7 +215,7 @@
   PM.fullGuide = (s, day) => `${PM.guide}
 ## The topics on the map
 
-The last column says how well the reader knows a topic now. From low to high: Unexplored, Heard of, Claimed (not proven), then Recognize, Recall, Explain, Apply and Teach, which match questions of depth 1 to 5. Topics whose id starts with “my-” were added by the reader, and you can use them like the others.
+The last column says how well the reader knows a topic now. From low to high: Unexplored, Heard of, Know some of it, Claimed (not proven), then Recognize, Recall, Explain, Apply and Teach, which match questions of depth 1 to 5. Topics whose id starts with “my-” were added by the reader, and you can use them like the others.
 
 id | name | region | level
 ${PM.allTopics(s).map(x => `${x.id} | ${x.name} | ${x.cluster} | ${PM.standing(s, x.id, day).replace(/, not proven/, '')}`).join('\n')}
