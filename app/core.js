@@ -86,8 +86,10 @@ globalThis.PM = {
   PM.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* Content text allows *italic*, **bold** and $math$. Everything else is escaped. A formula has no space just inside its dollar signs and no digit right after them, so "$15 million, about $18 an acre" stays money. */
   PM.formulas = s => String(s == null ? '' : s).split(/(\$[^\s$](?:[^$]*[^\s$])?\$(?!\d))/);
+  /* a formula that nobody can draw, because thousands of brackets stand inside each other, is shown as it was written */
+  const formula = part => { try { return PM.tex(part.slice(1, -1)); } catch (e) { return PM.esc(part.slice(0, 200)); } };
   PM.rich = s => PM.formulas(s).map((part, i) => i % 2
-    ? PM.tex(part.slice(1, -1))
+    ? formula(part)
     : PM.esc(part.replace(/(\p{L})'(?=\p{L})/gu, '$1’')).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')).join('');
   PM.plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
 

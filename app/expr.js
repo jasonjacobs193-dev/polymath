@@ -229,7 +229,7 @@
         if (w === 'begin') return matrix(); if (w === 'end') { raw(); say('\\end without \\begin'); return ''; }
         if (BIG[w]) return scripts(mo(BIG[w], ' largeop="true"'), w === 'int' || w === 'oint' ? '' : 'under');
         if (w === 'lim') return scripts('<mo movablelimits="false">lim</mo>', 'under') + '<mspace width="0.17em"/>';
-        if (WORDS.includes(w)) return scripts(`<mi mathvariant="normal">${w}</mi>`) + '<mspace width="0.12em"/>';      // the space comes after the exponent or the base, as in log_2 8
+        if (WORDS.includes(w)) return (/((^|[^\\a-zA-Z])[a-zA-Z]|[\d)}\]])\s*$/.test(src.slice(0, i - w.length - 1)) ? '<mspace width="0.17em"/>' : '') + scripts(`<mi mathvariant="normal">${w}</mi>`) + '<mspace width="0.12em"/>';      // the space comes after the exponent or the base, as in log_2 8
         if (GREEK[w]) return `<mi>${GREEK[w]}</mi>`; if (w in SPACE) return SPACE[w] ? `<mspace width="${SPACE[w]}em"/>` : '';
         if (w === 'circ' || w === 'degree') return '<mo form="postfix" lspace="0" rspace="0">°</mo>';
         if (!known(w)) say(`\\${w}, which the app does not know`); return mo(SYM[w] || w);

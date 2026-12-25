@@ -11,7 +11,7 @@
      t text, l a label (text without marks), s a field of the map, n a number, b true or false, e a formula, P paragraphs, W an explanation, x anything.
      [] means a list of these, and ! means that it must be there. */
   const SHAPE = {
-    pack: { app: 't', format: 'n', id: 't', name: 'l', by: 'l', note: 'l', topics: 'topic[]', lessons: 'lesson[]', questions: 'question[]', asides: 'aside[]', clues: 'clue[]', books: 'books', units: 'unit[]', adopted: 'topic[]' },
+    pack: { app: 't', format: 'n', id: 't', name: 'l', by: 'l', note: 'l', topics: 'topic[]', lessons: 'lesson[]', questions: 'question[]', asides: 'aside[]', clues: 'clue[]', books: 'books', units: 'unit[]', adopted: 'topic[]', added: 'n' },
     topic: { id: 't!', name: 'l!', blurb: 'l', region: 't!', at: 'n[]' }, unit: { subject: 's!', name: 'l!', note: 'l', lessons: 't[]!' },
     lesson: { id: 't!', subject: 's!', title: 'l!', minutes: 'n!', topics: 't[]!', steps: 'step[]!', experts: 'expert[]', cards: 'card[]', deeper: 'deeper[]', unit: 'l' },
     question: { id: 't', topic: 't!', depth: 'n!', q: 't!', options: 't[]!', why: 't!' }, ask: { q: 't!', options: 't[]!', why: 't!' }, card: { q: 't!', a: 't!', o: 't[]', why: 't', p: 't', d: 'n' },
@@ -56,7 +56,7 @@
       case 'b': return /^(true|yes)$/i.test(v) ? true : /^(false|no)$/i.test(v) ? false : wrong('must be true or false', false);
       case 's': { const s = String(v).trim().toLowerCase(), f = has(FIELDS, s) ? FIELDS[s] : s; return has(PM.subject, f) ? f : wrong(`is “${v}”, which is no field of the map. Take one of ${PM.subjects.map(x => x.id).join(', ')}`, ''); }
       case 't': case 'l': case 'e': {
-        if (Array.isArray(v) && v.length === 1) v = v[0]; if (typeof v === 'number') v = String(v); if (typeof v === 'boolean') v = v ? 'True' : 'False'; if (typeof v !== 'string') return wrong('must be text', '');
+        if (Array.isArray(v) && v.length === 1) v = v[0]; if (typeof v === 'number') v = String(v); if (typeof v === 'boolean') v = v ? 'True' : 'False'; if (typeof v !== 'string') return wrong('must be text', ''); if (v.length > 2e4) return wrong('is far too long for one text', '');
         if (kind === 'e') return formula(v); v = clean(v); if (kind === 't') return v; v = v.replace(/\*+([^*]+)\*+/g, '$1'); if (PM.formulas(v).length > 1) to.bad(where, what + 'is shown as plain text, so write it without a formula'); return v;
       }
       case 'W': { const l = [].concat(v).map(x => fit('t', x, where, to, field)); return l.length > 1 ? l : l[0]; }
@@ -81,7 +81,7 @@
       const need = shape[k].endsWith('!'), as = need ? shape[k].slice(0, -1) : shape[k], x = s[k], n = to.n; if (x == null || x === '' || (Array.isArray(x) && !x.length)) { if (need) { to.err(where, `is missing “${k}”`); own = true; } continue; }
       out[k] = fit(as, x, where, to, k); if (to.n > n && !has(SHAPE, as.replace('[]', '')) && as !== 'step[]') own = true;
     }
-    for (const k in s) if (!has(shape, k) && !HARMLESS.test(k)) to.bad(where, `“${k}” is not a field that the app knows here. It knows ${Object.keys(shape).filter(x => x !== 'adopted').join(', ')}`);
+    for (const k in s) if (!has(shape, k) && !HARMLESS.test(k)) to.bad(where, `“${k}” is not a field that the app knows here. It knows ${Object.keys(shape).filter(x => x !== 'adopted' && x !== 'added').join(', ')}`);
     if (kind === 'step' && out.t === 'solve' && out.show && out.show.includes('\\') && !out.show.includes('$')) out.show = `$${out.show}$`; if (own) to.spoiled.add(out); return out;
   };
 
@@ -110,7 +110,7 @@
     /* A typed answer has to be a word or two, or nobody will ever type it. */
     const typed = C.typed = (where, l) => { l.forEach(x => text(where, x)); if (!l.length || !PM.textMatch(l[0], l)) return err(where, 'its own answer is not accepted'); const s = l.reduce((a, b) => b.length < a.length ? b : a); if (l.some(x => PM.formulas(x).length > 1)) bad(where, 'nobody can type a formula as the answer. Use “solve,” or give wrong options as well'); else if (s.length > 45 || s.split(/\s+/).length > 5) bad(where, `“${short(s)}” is too long for a typed answer. Ask for a word or two, or give wrong options as well`); };
     const topic = C.topic = (where, id) => { if (!has(PM.topic, id) && !(topics && topics.has(id))) err(where, `unknown topic “${id}”` + (/^my-/.test(id) ? '. Ids that start with “my-” are topics somebody added to their own map. For another person, put it into “topics” under a new id' : '')); };
-    const source = C.source = (where, s) => { if (!s) return; if (!s.label || !/^https:\/\/[^\s/.…]+\.[^\s…]+$/.test(s.url || '')) err(where, 'a source needs a label and a full https link'); else C.links.set(s.url, (C.links.get(s.url) || []).concat(where)); };
+    const source = C.source = (where, s) => { if (!s) return; if (!s.label || !/^https:\/\/[^\s/.…@\\]+\.[^\s…@\\/]+(\/[^\s…]*)?$/.test(s.url || '')) err(where, 'a source needs a label and a full https link'); else C.links.set(s.url, (C.links.get(s.url) || []).concat(where)); };
     const map = (where, m) => {
       if (!Array.isArray(m.view) || m.view.length !== 4 || !m.view.every(num)) return err(where, 'map needs a view: [west, south, east, north]'); const layer = m.layer || 'countries', [w, s, e, n] = m.view; if (!(w < e && s < n && s >= -90 && n <= 90 && w >= -360 && e <= 360)) err(where, 'map view is inside out, or not in degrees: it is [west, south, east, north]'); if (!['countries', 'states', 'rivers', 'regions', 'seas', 'points'].includes(layer)) return err(where, `unknown map layer “${layer}”`);
       const tone = t => { if (t && !TONES.includes(t)) bad(where, `map tone “${t}” is unknown. It is one of ${TONES.join(', ')}`); };
@@ -164,8 +164,8 @@
     const errors = [], notes = [], line = (l, where, what) => { const s = where ? `${where}: ${what}` : what; if (!l.includes(s)) l.push(s); }, end = (say, p, links) => { if (say) errors.push(say); return { errors, notes, links: links || new Map(), pack: p || null }; };
     if (!isObj(given) || given.app !== 'polymath-pack') return end('This is not a Polymath pack. A pack begins with "app": "polymath-pack".'); if (given.format > 1) return end('This pack was made for a newer version of the app.');
     const to = { n: 0, spoiled: new Set(), err: (w, s) => { to.n++; line(errors, w, s); }, bad: (w, s) => { if (!stored) line(errors, w, s); } }, warn = (w, s) => line(notes, w, s), skip = x => to.spoiled.has(x);
-    const p = fit('pack', given, '', to); if (!ID.test(p.id || '')) to.err('', 'The pack needs an id of small letters, digits and hyphens.'); if (!p.name) to.err('', 'The pack needs a name.');
-    const topics = new Map(), old = (PM.store && PM.store.kv.packs || {})[p.id], mine = new Set(old ? [].concat(list(old.topics), list(old.lessons), asked(old), list(old.asides), list(old.clues)).map(x => x.id) : []);
+    for (const k of ['topics', 'lessons', 'questions', 'asides', 'clues']) if (list(given[k]).length > 3000) return end(`This pack has more than 3,000 ${k}, which is more than the app can hold.`); const p = fit('pack', given, '', to); if (!ID.test(p.id || '')) to.err('', 'The pack needs an id of small letters, digits and hyphens.'); if (!p.name) to.err('', 'The pack needs a name.');
+    const topics = new Map(), old = (PM.store && PM.store.kv.packs || {})[p.id], mine = new Set((old ? [].concat(list(old.topics), list(old.lessons), asked(old), list(old.asides), list(old.clues)) : []).concat(mineOf()).map(x => x.id));
     for (const t of list(p.topics)) { if (skip(t)) continue; if (!ID.test(t.id)) to.err(`topic ${t.id}`, 'an id has small letters, digits and hyphens only'); if (!has(PM.clusters, t.region)) to.err(`topic ${t.id}`, `unknown region “${t.region}.” It must be one from the list of topics, like “earth/Space”`); topics.set(t.id, (PM.clusters[t.region] || {}).subject); }
     for (const t of list(p.adopted)) if (has(PM.clusters, t.region)) topics.set(t.id, PM.clusters[t.region].subject); for (const c of mineOf()) if (!topics.has(c.id)) topics.set(c.id, PM.clusters[c.cluster].subject);
     const C = PM.checks(to.err, warn, topics, to.bad, skip), run = (l, f, reg, kind) => { const seen = new Set(); for (const x of list(l)) { if (skip(x)) continue; if (!/^[\w.-]+$/.test(x.id)) to.err(`${kind} ${x.id}`, 'needs an id of letters, digits, hyphens and dots'); if (seen.has(x.id)) to.err(`${kind} ${x.id}`, 'is in the pack twice'); else if (x.id in {} || (has(reg, x.id) && !mine.has(x.id))) to.err(`${kind} ${x.id}`, 'this id is already taken'); seen.add(x.id); try { if (f) f(x); } catch (e) { to.err(`${kind} ${x.id}`, e.message); } } };
@@ -175,26 +175,29 @@
   };
   /* Puts a checked pack among the app's own content. */
   PM.addPack = p => {
-    p = JSON.parse(JSON.stringify(p)); PM.newNames();
+    p = JSON.parse(JSON.stringify(p)); PM.newNames(); const all = JSON.stringify(p); p.adopted = list(p.adopted).concat(mineOf().filter(c => all.includes(JSON.stringify(c.id))).map(c => ({ id: c.id, name: c.name, blurb: c.blurb, region: c.cluster, at: [c.x, c.y] })));   // also a topic that has become one of their own since
     for (const t of list(p.topics).concat(list(p.adopted))) if (!has(PM.topic, t.id) && has(PM.clusters, t.region)) { const c = PM.clusters[t.region]; PM.topics.push(PM.topic[t.id] = { id: t.id, name: t.name, blurb: (t.blurb || '').replace(/\.$/, ''), subject: c.subject, cluster: t.region }); c.topics.push(t.id); PM.byTopic[t.id] = []; PM.layout[t.id] = t.at; }
     for (const q of asked(p)) { PM.questions.push(PM.question[q.id] = { id: q.id, topic: q.topic, depth: q.depth, q: q.q, options: q.options, why: q.why }); PM.byTopic[q.topic].push(q.id); }
     list(p.lessons).forEach(PM.addLesson); list(p.asides).forEach(PM.addAside); for (const c of list(p.clues)) PM.clues.push(PM.clue[c.id] = c); for (const f in p.books || {}) (PM.books[f] = PM.books[f] || []).push(...p.books[f]);
     const placed = new Set(); for (const u of list(p.units)) { (PM.programs[u.subject] = PM.programs[u.subject] || []).push({ name: u.name, note: u.note, items: u.lessons.map(i => 'L:' + i) }); u.lessons.forEach(i => placed.add(i)); }
     for (const s of PM.subjects) { const rest = list(p.lessons).filter(l => l.subject === s.id && !placed.has(l.id)); if (rest.length) (PM.programs[s.id] = PM.programs[s.id] || []).push({ name: p.name, note: p.note, items: rest.map(l => 'L:' + l.id) }); }
   };
-  /* Checks a pack, gives its new topics a place on the map, adds it, and keeps it. Says whether the page has to be reloaded (an older edition was in use). */
+  /* Checks a pack, gives its new topics a place on the map, adds it, and keeps it. Says whether the page has to be reloaded (an older edition was in use).
+     added: when somebody added this edition. It travels along with the pack, and the later edition wins on every device. So it is always later than that of the edition it replaces, even if the clock of this device is behind. */
   PM.installPack = async (p, stored) => {
     const { errors, pack: copy } = PM.checkPack(p, stored); if (errors.length) { const e = new Error(errors[0]); e.all = errors; throw e; }
     const all = Object.assign({}, PM.store.kv.packs), old = all[copy.id], mine = Object.fromEntries(mineOf().map(c => [c.id, c])), text = JSON.stringify(copy), at = Object.fromEntries(list(old && old.topics).map(t => [t.id, t.at]));
     for (const t of list(copy.topics)) { const m = mine[t.id]; t.at = at[t.id] || (m && m.cluster === t.region ? [m.x, m.y] : PM.freeSpot(t.region, PM.store.state)); if (!old) PM.layout[t.id] = t.at; }
-    copy.adopted = Object.values(mine).filter(c => text.includes(JSON.stringify(c.id)) && !list(copy.topics).some(t => t.id === c.id)).map(c => ({ id: c.id, name: c.name, blurb: c.blurb, region: c.cluster, at: [c.x, c.y] }));
-    if (!old) PM.addPack(copy); all[copy.id] = copy; const gone = Object.assign({}, PM.store.kv.removed); delete gone[copy.id]; await PM.store.setKv('removed', gone); await PM.store.setKv('packs', all); return !!old;
+    const gone = Object.assign({}, PM.store.kv.removed); if (!stored) copy.added = Math.max(PM.now(), (old && old.added || 0) + 1, (gone[copy.id] || 0) + 1); copy.adopted = Object.values(mine).filter(c => text.includes(JSON.stringify(c.id)) && !list(copy.topics).some(t => t.id === c.id)).map(c => ({ id: c.id, name: c.name, blurb: c.blurb, region: c.cluster, at: [c.x, c.y] }));
+    for (const t of list(old && old.topics)) if (!list(copy.topics).some(x => x.id === t.id)) outlive(t, copy.id);
+    if (!old) PM.addPack(copy); all[copy.id] = copy; delete gone[copy.id]; await PM.store.setKv('removed', gone); await PM.store.setKv('packs', all); return !!old;
   };
   /* What somebody knows about a topic outlives the pack that brought it: such a topic stays on the map as one of their own. */
+  const outlive = (t, from) => { const s = PM.store.state, day = PM.dayNumber(PM.now()), used = Object.values(PM.store.kv.packs || {}).some(p => p.id !== from && JSON.stringify(p).includes(JSON.stringify(t.id))); if (t.at && (used || PM.height(s, t.id, day) > 0 || s.scan[t.id] || s.notes.concat(s.said).some(n => n.topic === t.id) || Object.values(s.cards).some(c => c.topic === t.id))) PM.store.log('topic', { id: t.id, name: t.name, blurb: (t.blurb || '').replace(/\.$/, ''), cluster: t.region, x: t.at[0], y: t.at[1] }); };
   PM.removePack = async id => {
-    const all = Object.assign({}, PM.store.kv.packs), s = PM.store.state, day = PM.dayNumber(PM.now());
-    for (const t of list(all[id] && all[id].topics)) if (t.at && (PM.height(s, t.id, day) > 0 || s.scan[t.id] || s.notes.some(n => n.topic === t.id) || Object.values(s.cards).some(c => c.topic === t.id))) PM.store.log('topic', { id: t.id, name: t.name, blurb: (t.blurb || '').replace(/\.$/, ''), cluster: t.region, x: t.at[0], y: t.at[1] });
-    delete all[id]; await PM.store.setKv('removed', Object.assign({}, PM.store.kv.removed, { [id]: 1 })); await PM.store.setKv('packs', all); };
+    const all = Object.assign({}, PM.store.kv.packs);
+    list(all[id] && all[id].topics).forEach(t => outlive(t, id));
+    delete all[id]; await PM.store.setKv('removed', Object.assign({}, PM.store.kv.removed, { [id]: Math.max(PM.now(), (PM.store.kv.packs[id] || {}).added || 0) })); await PM.store.setKv('packs', all); };
   /* A pack as text: from a file, or copied out of a chat with its fences and remarks around it. */
   PM.readPack = text => {
     const s = String(text), a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('There is no pack in this text. A pack starts with { and ends with }.'); const body = s.slice(a, b + 1);
@@ -228,5 +231,9 @@ id | title | field
 ${PM.lessons.map(L => `${L.id} | ${L.title} | ${L.subject}`).join('\n')}
 `;
   /* At the start: the packs that were added before. */
-  PM.loadPacks = () => { const bad = []; for (const p of Object.values(PM.store.kv.packs || {})) { const { errors, pack } = PM.checkPack(p, true); try { if (errors.length) throw new Error(errors[0]); PM.addPack(pack); } catch (e) { bad.push([p, e.message]); } } PM.badPacks = bad; };
+  PM.loadPacks = () => {
+    let left = Object.values(PM.store.kv.packs || {}), bad = [], n = -1;
+    /* one pack may need a topic that another one brings, so those that do not fit get another chance as long as something goes in */
+    while (left.length && left.length !== n) { n = left.length; bad = []; for (const p of left) { const { errors, pack } = PM.checkPack(p, true); try { if (errors.length) throw new Error(errors[0]); PM.addPack(pack); } catch (e) { bad.push([p, e.message]); } } left = bad.map(b => b[0]); } PM.badPacks = bad;
+  };
 })();

@@ -108,8 +108,8 @@
     { id: 'geo', name: 'Geography', subjects: ['geo'], size: 30, places: 14, start: 2, minutes: 15, note: 'Finding places on a blank map, then how the physical and human world works.' },
     { id: 'world', name: 'World history', subjects: ['world'], size: 24, start: 2, minutes: 14, note: 'From the first farmers to the end of the Cold War.' },
     { id: 'us', name: 'American history', subjects: ['us'], size: 20, start: 3, minutes: 12, note: 'Before Columbus to the present, starting above textbook level.' },
-    { id: 'civics', name: 'Government and economics', subjects: ['civics'], size: 18, start: 2, minutes: 11, note: 'The rest of what a social studies teacher needs.' },
-    { id: 'science', name: 'Science', subjects: ['physics', 'chem', 'earth', 'life'], size: 28, start: 3, minutes: 16, note: 'Your strength, so it starts hard and goes past high school.' },
+    { id: 'civics', name: 'Government and economics', subjects: ['civics'], size: 18, start: 2, minutes: 11, note: 'How governments and economies work.' },
+    { id: 'science', name: 'Science', subjects: ['physics', 'chem', 'earth', 'life'], size: 28, start: 3, minutes: 16, note: 'It starts hard and goes past high school.' },
     { id: 'culture', name: 'Ideas, arts, mind and technology', subjects: ['ideas', 'arts', 'mind', 'tech'], size: 28, start: 2, minutes: 16, note: 'Everything else a polymath bumps into.' }
   ];
   PM.assessment = Object.fromEntries(PM.assessments.map(a => [a.id, a]));
@@ -193,12 +193,15 @@
   /* Skills, place drills and tests can be split over several short sessions: what is half done is kept under its own name.
      It counts for nothing once the same thing has been finished after it was begun, perhaps on another device. After two months it is better to begin again. */
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  PM.knows = key => { const kind = key.split('.')[0], all = { skill: PM.skill, drill: PM.placeSet, assess: PM.assessment }[kind]; return !!all && has(all, key.slice(kind.length + 1)); };
+  /* what a half-done part needs, or this version cannot go on with it */
+  const NEEDS = { skill: p => typeof p.phase === 'string' && Array.isArray(p.mixed), drill: p => Array.isArray(p.q) && p.q.every(Array.isArray), assess: p => Array.isArray(p.asked) && Array.isArray(p.log) && p.i >= 0 && (p.id === 'maths' ? Array.isArray(p.tries) && !!p.p : !!p.ptr && !!p.count) };
   PM.half = key => {
-    const p = PM.store.kv[key], kind = key.split('.')[0], id = key.slice(kind.length + 1), s = st(); if (!p || p.kind !== kind || !has({ skill: PM.skill, drill: PM.placeSet, assess: PM.assessment }[kind], id)) return null;
+    const p = PM.store.kv[key], kind = key.split('.')[0], id = key.slice(kind.length + 1), s = st(); if (!p || p.kind !== kind || !has({ skill: PM.skill, drill: PM.placeSet, assess: PM.assessment }[kind], id) || !NEEDS[kind](p)) return null;
     const end = ((kind === 'skill' ? s.skills[id] : kind === 'drill' ? s.lessons['D:' + id] : s.assessed[id]) || {}).t || 0; return (end >= p.begun && end !== p.ended) || (!p.report && PM.now() - p.begun > 60 * 864e5) ? null : p;
   };
   const kept = (key, until) => { const old = PM.half(key); if (!old) return null; const p = JSON.parse(JSON.stringify(old)); delete p.total; p.until = until ? p.i + until : null; return p; };
-  const keep = (key, p, over) => { p.saved = PM.now(); if (over ? PM.store.kv[key] : true) PM.store.setKv(key, over ? undefined : p); };
+  const keep = (key, p, over) => { p.saved = Math.max(PM.now(), (p.saved || 0) + 1); p.begun = Math.min(p.begun, PM.now()); if (over ? PM.store.kv[key] : true) PM.store.setKv(key, over ? undefined : p); };
   P.drill = {
     make: (set, until) => { const old = kept('drill.' + set, until); if (old) return old; const r = PM.rng(PM.newSeed()), S = PM.placeSet[set]; return { kind: 'drill', set, begun: PM.now(), seed: r.int(1, 1e9), i: 0, until: until || null, q: r.shuffle(S.places).map(k => [k, 'find', 0]).concat(PM.place[S.places[0]].capital ? r.shuffle(S.places).map(k => [k, 'cap', 0]) : []) }; },
     size: p => p.until ? Math.min(p.until, p.q.length) : p.q.length, at: p => p.i, title: p => PM.placeSet[p.set].name, minutes: p => Math.max(1, Math.round((P.drill.size(p) - p.i) * 0.22)),

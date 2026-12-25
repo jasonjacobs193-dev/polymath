@@ -28,9 +28,9 @@
   PM.LEVEL_NOTES = ['Nothing proven yet', 'You know it when you see it', 'You can bring it to mind unprompted', 'You can say how and why', 'You can use it on a problem you have not seen', 'You have proven it at depth, at least a month apart'];
   PM.level = h => h >= 4.3 ? 5 : h >= 3.4 ? 4 : h >= 2.5 ? 3 : h >= 1.5 ? 2 : h >= 0.4 ? 1 : 0;
 
-  PM.blankState = () => ({
+  PM.blankState = () => ({ gone: {},
     topics: {}, items: {}, lessons: {}, scan: {}, foils: {}, skills: {}, assessed: {}, days: {}, minutes: {}, asides: {}, clues: {}, flags: {}, settings: {},
-    custom: {}, cards: {}, notes: [], mains: [], sureness: [[0, 0], [0, 0], [0, 0]], answers: 0, first: 0, last: 0
+    custom: {}, cards: {}, notes: [], said: [], mains: [], sureness: [[0, 0], [0, 0], [0, 0]], answers: 0, first: 0, last: 0
   });
   const topicState = (st, id) => st.topics[id] || (st.topics[id] = { h: 0, first: 0, last: 0, right: 0, wrong: 0, items: {}, inferred: 0 });
 
@@ -98,10 +98,15 @@
       case 'unflag': delete st.flags[ev.q]; break;
       case 'topic': st.custom[ev.id] = { id: ev.id, name: ev.name, blurb: ev.blurb || '', cluster: ev.cluster, x: ev.x, y: ev.y }; break;
       case 'untopic': delete st.custom[ev.id]; break;
-      case 'card': st.cards[ev.id] = { id: ev.id, topic: ev.topic, q: ev.q, a: ev.a, day }; st.items['u:' + ev.id] = st.items['u:' + ev.id] || { S: 1.5, D: 5, last: day, due: day + 1, n: 0, slips: 0, ok: true, c: 1, p: [ev.topic] }; topicState(st, ev.topic).items['u:' + ev.id] = 1; break;
-      case 'uncard': delete st.cards[ev.id]; delete st.items['u:' + ev.id]; break;
-      case 'note': active = true; st.notes.push({ topic: ev.topic, text: ev.text, source: ev.source || '', t: ev.t, i: ev.i }); break;
-      case 'unnote': st.notes = st.notes.filter(n => n.i !== ev.id); break;
+      case 'card': if (st.gone['u:' + ev.id]) break; st.cards[ev.id] = { id: ev.id, topic: ev.topic, q: ev.q, a: ev.a, day }; st.items['u:' + ev.id] = st.items['u:' + ev.id] || { S: 1.5, D: 5, last: day, due: day + 1, n: 0, slips: 0, ok: true, c: 1, p: [ev.topic] }; topicState(st, ev.topic).items['u:' + ev.id] = 1; break;
+      case 'uncard': st.gone['u:' + ev.id] = 1; delete st.cards[ev.id]; delete st.items['u:' + ev.id]; break;
+      /* An explanation is not a note. A note says that you have studied a topic from somewhere else, so the program goes on to another one. (Earlier versions kept explanations as notes.) */
+      /* gone: what has been removed. The clock of the device that removed something may be behind the one that wrote it, so the removal can stand earlier in the record. */
+      case 'note': active = true; if (st.gone[ev.i]) break; if (ev.source === 'My explanation') st.said.push({ topic: ev.topic, q: '', text: ev.text, t: ev.t, i: ev.i }); else st.notes.push({ topic: ev.topic, text: ev.text, source: ev.source || '', t: ev.t, i: ev.i }); break;
+      case 'unnote': st.gone[ev.id] = 1; st.notes = st.notes.filter(n => n.i !== ev.id); st.said = st.said.filter(n => n.i !== ev.id); break;
+      /* old: this is the same explanation, improved after comparing it */
+      case 'said': active = true; if (st.gone[ev.i]) { st.said = st.said.filter(n => n.i !== ev.old); break; } { const x = ev.old && st.said.find(n => n.i === ev.old); if (x) { x.text = ev.text; x.i = ev.i; } else st.said.push({ topic: ev.topic, q: ev.q, text: ev.text, t: ev.t, i: ev.i }); } break;
+      case 'unsaid': st.gone[ev.id] = 1; st.said = st.said.filter(n => n.i !== ev.id); break;
     }
     if (active) st.days[day] = (st.days[day] || 0) + 1;
   };
