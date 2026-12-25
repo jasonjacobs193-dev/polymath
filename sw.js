@@ -1,0 +1,19 @@
+/* Keeps the whole app on the device, so that it opens at once and without a connection.
+   The files of one version are fetched together and used together. A newer version is fetched in the background. It waits until the app calls for it, or until the app has been closed.
+   The next two lines are written by tools/stamp.mjs. */
+const VERSION = 'a1c75cd92fd6';
+const FILES = {"app/atlas.js":"39c572d68920","app/cloud.js":"44167bd6863a","app/core.js":"9a15dbd7c698","app/expr.js":"a4711d95b3dc","app/geo.js":"562fd651585b","app/keys.js":"99b3d52b80a1","app/main.js":"2788d48aef93","app/memory.js":"b050ae66c3c9","app/packs.js":"37205333ee2e","app/pages.js":"02106b8c48dd","app/plan.js":"24bf070c2f80","app/session.js":"33bf38ffe8b5","app/store.js":"7f760874e6d3","app/style.css":"66fd19f8f4f1","app/widgets.js":"5f97a3315b7a","content/asides.js":"e26ef82ea755","content/books.js":"7e83193c9197","content/clues.js":"da65b5b96394","content/guide.js":"250c5518d603","content/layout.js":"4ed37f1ac633","content/lessons-civics.js":"f56328a4c85e","content/lessons-geo.js":"f612dcb524da","content/lessons-more.js":"9cf358f2bdbd","content/lessons-science.js":"1e1dbad8773d","content/lessons-us.js":"ccacdaba8018","content/lessons-world.js":"e3743959f09c","content/maths-1.js":"0286f1adcf62","content/maths-2.js":"f5abb2b8784a","content/places.js":"950c2c11dad8","content/questions-geo-civics.js":"f4191a3f5822","content/questions-history.js":"986069a19477","content/questions-science.js":"3dde6757c0d8","content/questions-wide.js":"cf87a13d819f","content/topics.js":"2b1a58730a91","data/world.js":"cabcf07ad907","fonts/besley-ext.woff2":"48681b7f341d","fonts/besley-italic.woff2":"028647731182","fonts/besley.woff2":"45a619033dd9","fonts/franklin-ext.woff2":"61216d8e3efe","fonts/franklin-italic.woff2":"c9fb9170f000","fonts/franklin.woff2":"52e605852c72","fonts/stix-math.woff2":"13b858a581a3","icons/icon-180.png":"d2aee1bdaa05","icons/icon-192.png":"1771b47a4fb6","icons/icon-512.png":"0a1a7117f782","icons/icon.svg":"50b4d2b17924","manifest.webmanifest":"0581d054763a"};
+
+const CACHE = 'polymath-' + VERSION, print = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
+/* One file of this version, as [name, answer]. While a new version is being put on the web, the old file may still come for a few minutes. Then the whole attempt fails, and the browser tries again later. */
+const get = async f => {
+  const right = async r => { if (!r || !r.ok) return null; const b = await r.arrayBuffer(); if (f === 'index.html' ? !new TextDecoder().decode(b).includes(VERSION) : await print(b) !== FILES[f]) return null; return new Response(b, { headers: { 'content-type': r.headers.get('content-type') || '' } }); };
+  const r = await right(await caches.match(f)) /* it has not changed since the last version */ || await right(await fetch(f, { cache: 'reload' })); if (!r) throw new Error(f + ' is not of version ' + VERSION); return [f, r];
+};
+self.addEventListener('install', e => e.waitUntil((async () => { const all = await Promise.all(['index.html', ...Object.keys(FILES)].map(get)), cache = await caches.open(CACHE); for (const [f, r] of all) await cache.put(f, r); })()));
+self.addEventListener('message', e => { if (e.data === 'now') self.skipWaiting(); });
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('polymath-')) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url), at = self.registration.scope; if (e.request.method !== 'GET' || !url.href.startsWith(at)) return; const f = url.origin + url.pathname === at ? at + 'index.html' : url.origin + url.pathname;
+  e.respondWith((async () => await (await caches.open(CACHE)).match(f) || fetch(e.request))());
+});
