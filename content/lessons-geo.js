@@ -19,11 +19,11 @@ PM.addLesson({
     { who: 'A question worth asking a cartographer', text: 'Ask what they do with election maps. Color every county by its winner and empty land appears to vote. Stretch the counties to match their population and nobody can find their home. They will have strong feelings about it.' }
   ],
   cards: [
-    { q: 'On which map projection is a course of constant compass direction a straight line?', a: 'Mercator; Mercator projection', p: 'projections' },
-    { q: 'What is the shortest route between two points on a globe called?', a: 'great circle; great circle route; great circle arc; geodesic; orthodrome', p: 'latlong' },
-    { q: 'Which map would let you compare the sizes of countries fairly?', a: 'Equal Earth', o: ['Mercator', 'Winkel tripel', 'Azimuthal equidistant'], p: 'projections' },
-    { q: 'About how many times would Greenland fit into Africa?', a: '14', o: ['2', '5', '30'], p: 'projections' },
-    { q: 'Who proved that a curved surface can never be flattened without distortion?', a: 'Gauss; Carl Friedrich Gauss; Carl Gauss', p: 'projections', d: 4, why: 'He was so pleased with it that he named it his *Theorema Egregium*, the remarkable theorem. The curvature of a surface can be measured from inside it, without looking at it from outside. Einstein built on the idea.' }
+    { q: 'On which map projection is a course of constant compass direction a straight line?', a: 'Mercator; Mercator projection', p: 'projections', why: 'The name is Latin for “merchant,” and the map was made for sailors: draw a line, measure its angle, steer by it. The price was an enormous Greenland.' },
+    { q: 'What is the shortest route between two points on a globe called?', a: 'great circle; great circle route; great circle arc; geodesic; orthodrome; great circle path; great circle line; great-circle distance', p: 'latlong', why: 'Stretch a string on a globe from New York to Tokyo and it runs over Alaska. The circle is “great” because no larger one fits on a globe.' },
+    { q: 'Which map would let you compare the sizes of countries fairly?', a: 'Equal Earth', o: ['Mercator', 'Winkel tripel', 'Azimuthal equidistant'], p: 'projections', why: 'The name is honest: every area is true, and the shapes bend a little instead. The Winkel tripel looks good on a wall and keeps nothing exactly.' },
+    { q: 'About how many times would Greenland fit into Africa?', a: '14', o: ['2', '5', '30'], p: 'projections', why: 'Africa covers about 30 million square kilometers, Greenland a little over 2 million. On the classroom map they look about equal, because Greenland lies so far north.' },
+    { q: 'Who proved that a curved surface can never be flattened without distortion?', a: 'Gauss; Carl Friedrich Gauss; Carl Gauss; Karl Friedrich Gauss; Karl Gauss; Johann Carl Friedrich Gauss', p: 'projections', d: 4, why: 'He was so pleased with it that he named it his *Theorema Egregium*, the remarkable theorem. The curvature of a surface can be measured from inside it, without looking at it from outside. Einstein built on the idea.' }
   ],
   deeper: [{ title: 'How to Lie with Maps', by: 'Mark Monmonier', note: 'Short, funny and permanently useful.' }, { title: 'Rhumb Lines and Map Wars', by: 'Mark Monmonier', note: 'The whole Mercator and Peters quarrel.' }]
 });
@@ -48,11 +48,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“If hot air rises, why is it cold on top of a mountain?” It is a wonderful question. Rising air expands, and expanding costs it energy, so it cools. And the air is mostly heated from below, by the ground. On a mountain you are farther from the stove.' }
   ],
   cards: [
-    { q: 'Near which latitude, north and south, do most hot deserts lie?', a: '30; 30 degrees; thirty; thirty degrees', p: 'climatezones' },
-    { q: 'What is the name of the loop of air that rises near the equator and sinks near 30°?', a: 'Hadley cell; the Hadley cell; Hadley circulation', p: 'winds' },
-    { q: 'Why is the coast of the Atacama so dry, right beside an ocean?', a: 'A cold current keeps the air from rising', o: ['The rising air there has already lost its salt', 'It lies exactly on the equator', 'It lies in the middle of a continent'], p: 'climatezones', d: 3 },
-    { q: 'Sinking air is squeezed. What does that do to its temperature?', a: 'It rises', o: ['It falls', 'It stays the same', 'It falls and then rises'], p: 'winds', d: 3 },
-    { q: 'What is the dry grassland along the southern edge of the Sahara called?', a: 'Sahel; the Sahel', p: 'geo-relief' }
+    { q: 'Near which latitude, north and south, do most hot deserts lie?', a: '30; 30 degrees; thirty; thirty degrees', p: 'climatezones', why: 'Near the equator damp air rises and drops its rain. By these latitudes it is sinking again, dry, and the sky stays blue for months.' },
+    { q: 'What is the name of the loop of air that rises near the equator and sinks near 30°?', a: 'Hadley cell; the Hadley cell; Hadley circulation; Hadley', p: 'winds', why: 'George Hadley, a London lawyer, worked it out in 1735 while trying to explain the trade winds.' },
+    { q: 'Why is the coast of the Atacama so dry, right beside an ocean?', a: 'A cold current keeps the air from rising', o: ['The rising air there has already lost its salt', 'It lies exactly on the equator', 'It lies in the middle of a continent'], p: 'climatezones', d: 3, why: 'Chilled from below, the damp sea air makes fog but no rain. People there hang nets to catch the fog.' },
+    { q: 'Sinking air is squeezed. What does that do to its temperature?', a: 'It rises', o: ['It falls', 'It stays the same', 'It falls and then rises'], p: 'winds', d: 3, why: 'A bicycle pump gets hot for the same reason. The warmed air holds on to its water, and the sky stays clear.' },
+    { q: 'What is the dry grassland along the southern edge of the Sahara called?', a: 'Sahel; the Sahel', p: 'geo-relief', why: 'The name is Arabic for “shore,” as if the Sahara were a sea. The summer rains only just reach it, and some years they fall short.' }
   ],
   deeper: [{ title: 'Global Atmospheric Circulations, in NOAA JetStream', by: 'the US National Weather Service', note: 'A free online course on how the atmosphere moves.' }]
 });
@@ -64,7 +64,7 @@ PM.addLesson({
     { t: 'read', h: 'Heat that hides in water', p: ['Air that rises expands, and it cools by about 10°C for every kilometer. When it comes down it is squeezed and warms by the same amount. If that were all, it would arrive as it left.', 'But rising air reaches a point where it can no longer hold its water, and a cloud forms. Turning vapor back into liquid gives off heat: the same heat you must put into a kettle to boil it away. So inside a cloud, rising air cools by only about 6°C per kilometer.', 'Up at 6, down at 10. The difference is what you feel on the far side.'] },
     { t: 'widget', w: 'rainshadow', h: 'Build your own mountain', p: 'Raise the mountain and watch both sides.' },
     { t: 'solve', q: 'Air leaves the sea at 20°C. It cools 10°C over the first kilometer, and then a cloud forms. For the next two kilometers, up to the summit, it cools at 6°C per kilometer. What is the temperature at the summit, in °C?', ans: '-2', show: '-2', why: ['After one kilometer: 20 − 10 = 10.', 'Two more kilometers inside the cloud: 2 × 6 = 12.', '10 − 12 = −2. There is snow on the summit.'] },
-    { t: 'solve', q: 'Now it falls 3 kilometers to sea level on the far side and warms by 10°C per kilometer. How warm is it at the bottom, in °C?', ans: '28', show: '28', why: '−2 + 30 = 28. It has gained 8°C and lost most of its water. Warm, dry air is thirsty air, and it pulls moisture out of the soil.' },
+    { t: 'solve', q: 'From −2°C at the summit it now falls 3 kilometers to sea level on the far side and warms by 10°C per kilometer. How warm is it at the bottom, in °C?', ans: '28', show: '28', why: '−2 + 30 = 28. It has gained 8°C and lost most of its water. Warm, dry air is thirsty air, and it pulls moisture out of the soil.' },
     { t: 'read', h: 'Forty miles apart', p: ['The Hoh Rain Forest in Washington State gets about 3,500 millimeters of rain a year (140 inches). Sequim, on the other side of the same mountains, gets about 400 (16 inches). People retire there for the sunshine and grow lavender.', 'It happens again at the next range. Seattle is green. Yakima, beyond the Cascades, would be sagebrush without irrigation.'], fig: { map: { view: [-125.5, 45.4, -117.5, 49.4], layer: 'states', marks: [{ at: [-123.93, 47.86], label: 'Hoh: 3,500 mm', dx: 24, below: true }, { at: [-123.1, 48.08], label: 'Sequim: 400 mm', dx: 20 }, { at: [-122.33, 47.61], label: 'Seattle: 990 mm', dx: 40, below: true }, { at: [-120.51, 46.6], label: 'Yakima: 210 mm' }] }, cap: 'Rain and snow in a year, west to east across Washington State.' } },
     { t: 'ask', q: 'In Bolivia the *eastern* side of the Andes is wet. In southern Chile the *western* side is wet. How can one mountain range do both?', options: ['The winds blow from opposite directions at the two latitudes', 'The southern Andes are too low to catch any clouds', 'The Pacific is warm in the south and cold in the north', 'The Amazon River carries its rain to the west'], why: 'Near the equator the trade winds blow from the east, out of the Amazon. Farther south, the westerlies come in off the Pacific, and dry Patagonia lies behind the mountains. So a rain shadow tells you which way the wind blows.', topic: 'rainshadow', depth: 4 },
     { t: 'predict', q: 'In Spearfish, South Dakota, on January 22, 1943, warm air suddenly poured down off the Black Hills. How long did it take the temperature to rise by 27°C (49°F)?', options: ['Two minutes', 'An hour', 'Half a day', 'Three days'], why: 'From −20°C to 7°C between 7:30 and 7:32 in the morning. It is still a world record, and windows are said to have cracked. Such a wind is called a chinook east of the Rockies and a foehn in the Alps.' },
@@ -76,10 +76,10 @@ PM.addLesson({
     { who: 'An agricultural historian', text: 'The dry side is often the better farm, once it has water. It has sunshine, few plant diseases and soil that rain has not washed out. Eastern Washington, California’s Central Valley and Mendoza in Argentina all grow fruit and wine in a rain shadow, with water that fell as snow on the mountains. The whole arrangement depends on that snow melting slowly.' }
   ],
   cards: [
-    { q: 'What is the dry region on the sheltered side of a mountain range called?', a: 'rain shadow; a rain shadow; rainshadow', p: 'rainshadow' },
-    { q: 'Rising air cools more slowly once a cloud forms. Why?', a: 'Condensing water gives off heat', o: ['Clouds block the wind', 'Clouds trap sunlight', 'Water vapor is heavier than air'], p: 'rainshadow', d: 3 },
-    { q: 'What is the warm, dry wind that comes down the eastern side of the Rockies called?', a: 'chinook; chinook wind; chinook winds', p: 'rainshadow' },
-    { q: 'Patagonia is dry although the land across the Andes is soaked. From which direction do its winds mostly come?', a: 'west; the west; from the west', p: 'rainshadow', d: 3 }
+    { q: 'What is the dry region on the sheltered side of a mountain range called?', a: 'rain shadow; a rain shadow; rainshadow', p: 'rainshadow', why: 'Mountains stop rain the way a wall stops light. In Washington State the Hoh forest, in front, gets 3,500 millimeters a year, and sunny Sequim, behind, gets 400.' },
+    { q: 'Rising air cools more slowly once a cloud forms. Why?', a: 'Condensing water gives off heat', o: ['Clouds block the wind', 'Clouds trap sunlight', 'Water vapor is heavier than air'], p: 'rainshadow', d: 3, why: 'Boiling a kettle dry takes heat, and a cloud gives the same heat back as it forms. So rising air loses about 6°C per kilometer instead of 10.' },
+    { q: 'What is the warm, dry wind that comes down the eastern side of the Rockies called?', a: 'chinook; chinook wind; chinook winds', p: 'rainshadow', why: 'In January 1943 one warmed Spearfish, South Dakota, by 27°C (49°F) in two minutes, still a world record. In the Alps such a wind is a foehn.' },
+    { q: 'Patagonia is dry although the land across the Andes is soaked. From which direction do its winds mostly come?', a: 'west; the west; from the west; westerly; the westerlies; from west to east; western; west to east; W', p: 'rainshadow', d: 3, why: 'Wet slopes face the wind, and in southern Chile they face the Pacific. In Bolivia the wind comes out of the Amazon, and the eastern side is wet.' }
   ]
 });
 
@@ -104,11 +104,11 @@ PM.addLesson({
     { who: 'A question worth asking an economist', text: 'Is crowding good or bad for a country? Bangladesh, the Netherlands and South Korea are all packed, and their fortunes have been very different. Ask what they think did it, and listen for whether they start with land, trade, schools or government.' }
   ],
   cards: [
-    { q: 'About what share of the world’s people live inside a circle 3,300 km in radius centered on Myanmar?', a: 'About half', o: ['About a tenth', 'About a quarter', 'About a third'], p: 'population' },
-    { q: 'What do we call the number of people per unit of *farmable* land?', a: 'physiological density; physiological population density', p: 'population', d: 3 },
-    { q: 'Which island, about the size of Louisiana, holds more people than Russia?', a: 'Java', p: 'population' },
+    { q: 'About what share of the world’s people live inside a circle 3,300 km in radius centered on Myanmar?', a: 'About half', o: ['About a tenth', 'About a quarter', 'About a third'], p: 'population', why: 'China and India alone are about a third of humanity, and most of Southeast Asia is inside too. All that on less than 7 percent of the Earth’s surface.' },
+    { q: 'What do we call the number of people per unit of *farmable* land?', a: 'physiological density; physiological population density; physiological', p: 'population', d: 3, why: 'Physiology is about bodies, and they all have to eat: Egypt has over 3,000 for every square kilometer of farmland. Agricultural density, its cousin, counts only the farmers.' },
+    { q: 'Which island, about the size of Louisiana, holds more people than Russia?', a: 'Java; Jawa', p: 'population', why: 'About 155 million people, more than half of all Indonesians, live on it. Volcanic soil and two or three rice crops a year helped the numbers grow.' },
     { q: 'Who argued that a growing population pushes people to farm more intensively?', a: 'Ester Boserup; Boserup', p: 'population', d: 4, why: 'The Danish economist published *The Conditions of Agricultural Growth* in 1965, after years of work in Asia. She turned Malthus’s arrow around: population drives farming, and not only farming population.' },
-    { q: 'About what share of Egyptians live near the Nile?', a: '95 percent', o: ['40 percent', '60 percent', '75 percent'], p: 'population' }
+    { q: 'About what share of Egyptians live near the Nile?', a: '95 percent', o: ['40 percent', '60 percent', '75 percent'], p: 'population', why: 'They live on about 5 percent of the land. From space at night, Egypt is a glowing flower on a long stem.' }
   ]
 });
 
@@ -132,11 +132,11 @@ PM.addLesson({
     { who: 'A historian of trade', text: 'We can read the mail. In a storeroom of the old synagogue in Cairo, scholars found hundreds of thousands of scraps of paper, among them letters of Jewish merchants who traded with India around 1100. They complain about late ships, bad pepper and lonely wives. One of them, Abraham Ben Yiju, lived for years on the Malabar Coast. There he bought an enslaved woman named Ashu, freed her in 1132 and treated her as his wife.', src: { label: 'Princeton Geniza Project', url: 'https://geniza.princeton.edu/' } }
   ],
   cards: [
-    { q: 'In the summer monsoon, from which direction do the winds reach India?', a: 'southwest; the southwest; south west; from the southwest', p: 'winds' },
-    { q: 'About what share of India’s yearly rain falls between June and September?', a: 'Three quarters', o: ['One quarter', 'One half', 'Nearly all'], p: 'winds' },
-    { q: 'Which African language grew up in the ports of the Indian Ocean trade and is full of Arabic words?', a: 'Swahili; Kiswahili', p: 'indianocean' },
-    { q: 'Which climate pattern in the Pacific often weakens the monsoon?', a: 'El Niño; El Nino; ENSO; El Niño-Southern Oscillation', p: 'oceans' },
-    { q: 'What did Amartya Sen argue about famines?', a: 'They can happen even when there is enough food', o: ['They happen only when crops fail completely', 'They are caused by too many people', 'They cannot happen in warm countries'], p: 'farming', d: 3 }
+    { q: 'In the summer monsoon, from which direction do the winds reach India?', a: 'southwest; the southwest; south west; from the southwest; SW; southwesterly; southwestern', p: 'winds', why: 'The wind crosses the sea from East Africa and arrives full of rain. Sailors rode it to India and came home on the winter wind.' },
+    { q: 'About what share of India’s yearly rain falls between June and September?', a: 'Three quarters', o: ['One quarter', 'One half', 'Nearly all'], p: 'winds', why: 'People used to call every Indian budget a gamble on these rains. The southeast is different: around Chennai most of the rain comes from October to December.' },
+    { q: 'Which African language grew up in the ports of the Indian Ocean trade and is full of Arabic words?', a: 'Swahili; Kiswahili', p: 'indianocean', why: 'Even the name is Arabic and means “of the coasts.” The grammar is Bantu, like that of Zulu.' },
+    { q: 'Which climate pattern in the Pacific often weakens the monsoon?', a: 'El Niño; El Nino; ENSO; El Niño-Southern Oscillation; Southern Oscillation', p: 'oceans', why: 'When the sea off Peru turns warm, air pressure rises over the Indian Ocean. Gilbert Walker found the air half of this while failing to predict the monsoon.' },
+    { q: 'What did Amartya Sen argue about famines?', a: 'They can happen even when there is enough food', o: ['They happen only when crops fail completely', 'They are caused by too many people', 'They cannot happen in warm countries'], p: 'farming', d: 3, why: 'People starve with food nearby when they can no longer pay for it. He had lived through the Bengal famine of 1943 as a boy.' }
   ],
   deeper: [{ title: 'In an Antique Land', by: 'Amitav Ghosh', note: 'A novelist follows Ben Yiju’s letters from Cairo to India.' }]
 });
@@ -162,11 +162,11 @@ PM.addLesson({
     { who: 'A geographer in the classroom', text: 'Give students a map with rivers, hills and coast but no names, and ask them to place five cities. Then show the real map. They will be right more often than they expect, and the ones they miss, such as Las Vegas or Brasília, make the best discussion.' }
   ],
   cards: [
-    { q: 'What do we call the line of waterfalls along which Richmond, Washington and Philadelphia grew up?', a: 'fall line; the fall line', p: 'cities' },
-    { q: 'What do geographers call a place where cargo must change from one kind of transport to another?', a: 'break of bulk; break-of-bulk; break of bulk point; break-of-bulk point; transshipment point', p: 'cities', d: 3 },
-    { q: 'By Zipf’s law, how large is a country’s third city compared with its largest?', a: 'One third as large', o: ['Half as large', 'Three quarters as large', 'One ninth as large'], p: 'cities', d: 3 },
-    { q: 'What do we call a city that is many times larger than any other in its country, such as Bangkok?', a: 'primate city; a primate city', p: 'cities', d: 3 },
-    { q: 'Which city grew from nothing to 100,000 people in ten years after gold was found in 1886?', a: 'Johannesburg', p: 'cities' }
+    { q: 'What do we call the line of waterfalls along which Richmond, Washington and Philadelphia grew up?', a: 'fall line; the fall line; fall zone; Atlantic Fall Line; Atlantic Seaboard Fall Line', p: 'cities', why: 'Rivers tumble there from hard rock onto soft sand and clay. Boats from the sea could go no farther, and where they stopped, towns grew.' },
+    { q: 'What do geographers call a place where cargo must change from one kind of transport to another?', a: 'break of bulk; break-of-bulk; break of bulk point; break-of-bulk point; transshipment point; transshipment', p: 'cities', d: 3, why: 'The bulk is the cargo, and here it is broken up, stored and sold. That takes warehouses, inns, banks and lawyers, and soon there is a city.' },
+    { q: 'By Zipf’s law, how large is a country’s third city compared with its largest?', a: 'One third as large', o: ['Half as large', 'Three quarters as large', 'One ninth as large'], p: 'cities', d: 3, why: 'Divide the largest city by the rank: a half, a third, a quarter. In 2020 Chicago, inside its city limits, had 31 percent of New York’s people.' },
+    { q: 'What do we call a city that is many times larger than any other in its country, such as Bangkok?', a: 'primate city; a primate city; primate; primate cities', p: 'cities', d: 3, why: '*Primate* means “first in rank,” for archbishops and apes as well as for cities. If every permit is signed in one place, everyone who needs a permit moves there.' },
+    { q: 'Which city grew from nothing to 100,000 people in ten years after gold was found in 1886?', a: 'Johannesburg; Joburg; Jo’burg', p: 'cities', why: 'Its Zulu name is *eGoli*, the place of gold. Nothing else put it there: it has no great river, lake or coast.' }
   ],
   deeper: [{ title: 'Nature’s Metropolis: Chicago and the Great West', by: 'William Cronon', note: 'How one city remade everything around it. A masterpiece of American history.' }]
 });
@@ -191,11 +191,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Why don’t they just redraw them?” Ask the class to do it. Give each group the same map and one rule: language, religion, rivers or fairness. Then have them compare results, and count how many towns ended up in a different country each time.' }
   ],
   cards: [
-    { q: 'In which city did European powers agree on rules for claiming Africa in 1884 and 1885?', a: 'Berlin', p: 'borders' },
-    { q: 'What did newly independent African countries decide about colonial borders in 1964?', a: 'To keep them', o: ['To redraw them by language', 'To submit them to the United Nations', 'To remove them'], p: 'borders', d: 3 },
-    { q: 'Which small country is wrapped around a river and surrounded by Senegal?', a: 'Gambia; The Gambia', p: 'geo-westafrica' },
-    { q: 'How many African countries have no coast?', a: '16', o: ['3', '8', '30'], p: 'borders', d: 3 },
-    { q: 'Two regions have broken away from African countries since 1990 and won wide recognition as states. Which one became independent in 2011?', a: 'South Sudan', p: 'geo-eastafrica' }
+    { q: 'In which city did European powers agree on rules for claiming Africa in 1884 and 1885?', a: 'Berlin', p: 'borders', why: 'The invitations came from Bismarck, Germany’s chancellor, and no African received one. The borders were drawn later, in dozens of treaties between two powers at a time.' },
+    { q: 'What did newly independent African countries decide about colonial borders in 1964?', a: 'To keep them', o: ['To redraw them by language', 'To submit them to the United Nations', 'To remove them'], p: 'borders', d: 3, why: 'Every country had something to lose if the question was opened, and they feared a hundred small wars. Only Somalia and Morocco objected.' },
+    { q: 'Which small country is wrapped around a river and surrounded by Senegal?', a: 'Gambia; The Gambia', p: 'geo-westafrica', why: 'The river has the same name. In a deal with France in 1889, Britain kept 10 kilometers on each side, as far, people say, as a gunboat could shoot.' },
+    { q: 'How many African countries have no coast?', a: '16', o: ['3', '8', '30'], p: 'borders', d: 3, why: 'Of Africa’s 54 countries, about three in ten are landlocked. Every container they buy or sell has to cross a neighbor’s border.' },
+    { q: 'Two regions have broken away from African countries since 1990 and won wide recognition as states. Which one became independent in 2011?', a: 'South Sudan; S. Sudan; Southern Sudan', p: 'geo-eastafrica', why: 'The other was Eritrea, which left Ethiopia in 1993. Both had fought long wars first.' }
   ]
 });
 
@@ -219,11 +219,11 @@ PM.addLesson({
     { who: 'A question worth asking a demographer', text: 'Will births ever come back up in rich countries? Governments from Hungary to Singapore have offered money, housing and time off, and the results have been small. Ask whether they think that the two-child family was a stopping point or only a station along the line.' }
   ],
   cards: [
-    { q: 'In the demographic transition, which rate falls first?', a: 'death rate; the death rate; deaths; death; mortality; mortality rate; the mortality rate', p: 'demography' },
-    { q: 'A population grows by 2 percent a year. About how many years does it take to double?', a: '35; 35 years', p: 'demography', d: 3, why: 'Divide 70 by the growth rate.' },
-    { q: 'About how many children per woman keep a population steady in the long run?', a: '2.1', o: ['1.5', '2.8', '3.3'], p: 'demography' },
-    { q: 'What is the period of many workers and few dependents called?', a: 'demographic dividend; the demographic dividend', p: 'demography', d: 3 },
-    { q: 'Which country’s birth rate began to fall about a century before the rest of Europe?', a: 'France', p: 'demography', d: 4 }
+    { q: 'In the demographic transition, which rate falls first?', a: 'death rate; the death rate; deaths; death; mortality; mortality rate; the mortality rate; crude death rate; CDR', p: 'demography', why: 'Clean water, better food and vaccines save children before parents dare to have fewer of them. In between, the population surges.' },
+    { q: 'A population grows by 2 percent a year. About how many years does it take to double?', a: '35; 36; 34.7', p: 'demography', d: 3, why: 'Divide 70 by the growth rate. Some people divide 72, which gives 36. Both are good estimates: the exact answer is 35.0 years.' },
+    { q: 'About how many children per woman keep a population steady in the long run?', a: '2.1', o: ['1.5', '2.8', '3.3'], p: 'demography', why: 'Two children replace two parents. The extra tenth is needed because slightly more boys than girls are born, and not every child lives to grow up.' },
+    { q: 'What is the period of many workers and few dependents called?', a: 'demographic dividend; the demographic dividend; demographic window; window of opportunity; demographic bonus; demographic gift', p: 'demography', d: 3, why: 'Those years are only a chance. The dividend is paid if there are schools and jobs for the young, as in South Korea, Taiwan and China.' },
+    { q: 'Which country’s birth rate began to fall about a century before the rest of Europe?', a: 'France; French', p: 'demography', d: 4, why: 'French families were getting smaller by the late 1700s, before the country was rich, urban or industrial. The great population boom largely passed it by.' }
   ],
   deeper: [{ title: 'Factfulness', by: 'Hans Rosling', note: 'A doctor’s cheerful war on wrong ideas about the world.' }]
 });
@@ -248,11 +248,11 @@ PM.addLesson({
     { who: 'A naval historian', text: 'In 1890 the American captain Alfred Thayer Mahan argued that sea power, and the bases that support it, had decided the wars of Europe. Theodore Roosevelt, the German Kaiser and the Japanese navy all read him. His British critic Julian Corbett thought that he made too much of great battles, since people live on land. Strategists in Washington and Beijing are still quoting both.' }
   ],
   cards: [
-    { q: 'Which strait do tankers leaving the Persian Gulf pass through?', a: 'Hormuz; Strait of Hormuz', p: 'chokepoints' },
-    { q: 'Which strait links the Indian Ocean with the South China Sea, between Malaysia and Sumatra?', a: 'Malacca; Strait of Malacca', p: 'chokepoints' },
-    { q: 'Which strait, whose name means Gate of Tears, lies between Yemen and Djibouti?', a: 'Bab el-Mandeb; Bab al-Mandab; Bab el Mandeb', p: 'chokepoints', d: 3 },
-    { q: 'Why can a drought slow the Panama Canal?', a: 'Its locks need lake water', o: ['Its banks crumble when dry', 'The sea level falls', 'Dust stops the engines'], p: 'chokepoints', d: 3 },
-    { q: 'Which strait is the only way out of the Black Sea?', a: 'Bosporus; the Bosporus; Bosphorus; Istanbul Strait; Turkish Straits', p: 'geo-seas' }
+    { q: 'Which strait do tankers leaving the Persian Gulf pass through?', a: 'Hormuz; Strait of Hormuz', p: 'chokepoints', why: 'In ordinary times about a fifth of the world’s oil passes here, and most of it has no other way out. War choked the strait in 2026, and prices jumped.' },
+    { q: 'Which strait links the Indian Ocean with the South China Sea, between Malaysia and Sumatra?', a: 'Malacca; Strait of Malacca; Melaka; Strait of Melaka; Melaka Strait', p: 'chokepoints', why: 'Spices for Europe once came this way. Around 1515 the Portuguese apothecary Tomé Pires wrote: “Whoever is lord of Malacca has his hand on the throat of Venice.”' },
+    { q: 'Which strait, whose name means Gate of Tears, lies between Yemen and Djibouti?', a: 'Bab el-Mandeb; Bab al-Mandab; Bab el Mandeb; Bab al-Mandeb; Bab el-Mandab', p: 'chokepoints', d: 3, why: 'In Arabic *bab* is “gate” and *mandeb* “lament.” After attacks on ships here in late 2023, most large container ships gave up Suez and sailed around Africa.' },
+    { q: 'Why can a drought slow the Panama Canal?', a: 'Its locks need lake water', o: ['Its banks crumble when dry', 'The sea level falls', 'Dust stops the engines'], p: 'chokepoints', d: 3, why: 'Ships climb 26 meters to a lake and down again. Each crossing drains some 200 million liters of its water into the sea, and only rain refills it.' },
+    { q: 'Which strait is the only way out of the Black Sea?', a: 'Bosporus; the Bosporus; Bosphorus; Istanbul Strait; Turkish Straits', p: 'geo-seas', why: 'It runs through Istanbul, and the Dardanelles follow on the way to the Mediterranean. A treaty lets Turkey close both to warships of countries at war, as in 2022.' }
   ]
 });
 
@@ -274,10 +274,10 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“What is the hardest language in the world?” It depends on where you start. Children everywhere learn their own at about the same pace. For an English speaker, American diplomats need about 600 to 750 hours of class for Spanish and about 2,200 for Japanese or Arabic.' }
   ],
   cards: [
-    { q: 'Which country has the most languages, about 840?', a: 'Papua New Guinea', p: 'languagemap' },
-    { q: 'About how many languages are spoken in the world today?', a: '7,000', o: ['700', '2,000', '30,000'], p: 'languagemap' },
-    { q: 'In what kind of climate are languages packed most closely together?', a: 'Warm and wet all year', o: ['Cold with long winters', 'Hot and dry', 'Mild with dry summers'], p: 'languagemap', d: 3 },
-    { q: 'Which language came back as a mother tongue after about 1,700 years with almost no native speakers?', a: 'Hebrew', p: 'languagemap' }
+    { q: 'Which country has the most languages, about 840?', a: 'Papua New Guinea; PNG', p: 'languagemap', why: 'It has about as many people as Michigan. Ridges cut its valleys off from each other, and until the last century no state controlled the interior.' },
+    { q: 'About how many languages are spoken in the world today?', a: '7,000', o: ['700', '2,000', '30,000'], p: 'languagemap', why: 'Half of all people grow up with one of about two dozen of them. More than 1,400 others have fewer than a thousand speakers each.' },
+    { q: 'In what kind of climate are languages packed most closely together?', a: 'Warm and wet all year', o: ['Cold with long winters', 'Hot and dry', 'Mild with dry summers'], p: 'languagemap', d: 3, why: 'Daniel Nettle’s idea: a village with food all year needs few friends, and its speech goes its own way. Where harvests are risky, people need allies and a common language.' },
+    { q: 'Which language came back as a mother tongue after about 1,700 years with almost no native speakers?', a: 'Hebrew; Modern Hebrew; Ivrit', p: 'languagemap', why: 'It had lived on in prayer and writing. In 1880s Jerusalem, Eliezer Ben-Yehuda let his son hear nothing else: the boy recalled being sent to bed when guests spoke other languages.' }
   ],
   deeper: [{ title: 'Vanishing Voices', by: 'Daniel Nettle and Suzanne Romaine', note: 'Why languages and species disappear in the same places.' }]
 });

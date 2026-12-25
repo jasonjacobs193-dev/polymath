@@ -19,11 +19,11 @@ PM.addLesson({
     { who: 'A historian who works with Native nations', text: 'The name Cahokia is borrowed from a people who arrived later. The builders’ own name for their city is lost. But the people are not lost. The Osage, Omaha, Ponca, Kaw and Quapaw have traditions of moving out from this region, and many archaeologists take them seriously. In 2009 the Osage Nation bought part of Sugarloaf Mound, the last mound left inside the city of St. Louis. In 2025 it finished buying the rest.' }
   ],
   cards: [
-    { q: 'Which Native American city stood across the river from today’s St. Louis around 1100?', a: 'Cahokia', p: 'precontact' },
-    { q: 'Who built the great mounds of the Mississippi and Ohio valleys?', a: 'Ancestors of living Native Americans', o: ['Vikings who sailed inland', 'A people who vanished without descendants', 'Spanish missionaries'], p: 'precontact', d: 1 },
-    { q: 'Under which modern city lie hundreds of miles of canals built by the Hohokam?', a: 'Phoenix', p: 'precontact', d: 3 },
-    { q: 'Which canyon in New Mexico holds stone “great houses” with hundreds of rooms?', a: 'Chaco; Chaco Canyon', p: 'precontact' },
-    { q: 'What in a person’s teeth shows where they grew up?', a: 'Strontium from the local rock', o: ['The number of roots', 'The color of the enamel', 'Traces of iron from tools'], p: 'archaeology', d: 4 }
+    { q: 'Which Native American city stood across the river from today’s St. Louis around 1100?', a: 'Cahokia; Cahokia Mounds', p: 'precontact', why: 'It was perhaps as large as London at the time. Its biggest pyramid, 100 feet of earth carried up in baskets, still stands beside the interstate.' },
+    { q: 'Who built the great mounds of the Mississippi and Ohio valleys?', a: 'Ancestors of living Native Americans', o: ['Vikings who sailed inland', 'A people who vanished without descendants', 'Spanish missionaries'], p: 'precontact', d: 1, why: 'The tale of a vanished race was useful around 1830: it made pushing Native nations off their land seem less wrong. A Smithsonian survey refuted it in 1894.' },
+    { q: 'Under which modern city lie hundreds of miles of canals built by the Hohokam?', a: 'Phoenix', p: 'precontact', d: 3, why: 'Settlers cleaned out some of the old canals and used them again, so they named the town for the bird that rises from its own ashes.' },
+    { q: 'Which canyon in New Mexico holds stone “great houses” with hundreds of rooms?', a: 'Chaco; Chaco Canyon', p: 'precontact', why: 'Hardly a tree grows there, yet the houses took more than 200,000 beams. Many were carried by hand from mountains some 50 miles away.' },
+    { q: 'What in a person’s teeth shows where they grew up?', a: 'Strontium from the local rock', o: ['The number of roots', 'The color of the enamel', 'Traces of iron from tools'], p: 'archaeology', d: 4, why: 'Rocks differ in their mix of light and heavy strontium. Water and food carry the local mix into a child’s teeth, and there it stays.' }
   ],
   deeper: [{ title: 'Cahokia: Ancient America’s Great City on the Mississippi', by: 'Timothy Pauketat', note: 'Short, vivid and sure of itself.' }, { title: 'Indigenous Continent', by: 'Pekka Hämäläinen', note: 'American history with Native nations as great powers.' }]
 });
@@ -48,11 +48,11 @@ PM.addLesson({
     { who: 'A legal historian', text: 'Read the laws themselves with students. The one from 1662 is a single sentence that begins with “doubts.” The doubts came from a real case. In 1656 Elizabeth Key, daughter of an Englishman and an African woman, had sued for her freedom because her father was free, and won. Six years later the Assembly closed that door. You can watch people use the law and the law hit back.', src: { label: 'Encyclopedia Virginia: The act of 1662', url: 'https://encyclopediavirginia.org/primary-documents/negro-womens-children-to-serve-according-to-the-condition-of-the-mother-1662/' } }
   ],
   cards: [
-    { q: 'What do we call a contract to work for several years in return for passage to America?', a: 'indenture; an indenture; indentured servitude; indenture contract', p: 'colonies' },
-    { q: 'Which rebellion of 1676 burned Jamestown?', a: 'Bacon’s Rebellion; Bacons Rebellion; Bacon', p: 'colonies' },
-    { q: 'From 1662, whose status decided whether a child in Virginia was enslaved?', a: 'The mother’s', o: ['The father’s', 'The oldest brother’s', 'The landowner’s'], p: 'slaveryroots' },
+    { q: 'What do we call a contract to work for several years in return for passage to America?', a: 'indenture; an indenture; indentured servitude; indenture contract; indentured servant contract; indentured contract; indentured service', p: 'colonies', why: 'The word is a cousin of *dentist*: the two copies of such a contract were cut apart along a toothed line, so that they could be matched.' },
+    { q: 'Which rebellion of 1676 burned Jamestown?', a: 'Bacon’s Rebellion; Bacons Rebellion; Bacon; Nathaniel Bacon’s Rebellion', p: 'colonies', why: 'Among the last to give up were some 80 Black men and 20 white servants, side by side. Later laws gave freed servants a musket and forbade the enslaved to carry one.' },
+    { q: 'From 1662, whose status decided whether a child in Virginia was enslaved?', a: 'The mother’s', o: ['The father’s', 'The oldest brother’s', 'The landowner’s'], p: 'slaveryroots', why: 'In English law it was the father’s. The change meant that a planter who raped a woman he owned would own the child too.' },
     { q: 'Who wrote *American Slavery, American Freedom*?', a: 'Edmund Morgan; Edmund S. Morgan; Morgan', p: 'slaveryroots', d: 5, why: 'He was a scholar of the Puritans before he turned to Virginia.' },
-    { q: 'In which year were the first Africans sold in Virginia?', a: '1619', p: 'slaveryroots' }
+    { q: 'In which year were the first Africans sold in Virginia?', a: '1619; August 1619', p: 'slaveryroots', why: 'A few weeks earlier the first representative assembly in English America had met in the same colony. The *Mayflower* came a year later.' }
   ],
   deeper: [{ title: 'American Slavery, American Freedom', by: 'Edmund S. Morgan', note: 'One of the great works of American history, and a gripping one.' }]
 });
@@ -77,11 +77,11 @@ PM.addLesson({
     { who: 'A question worth asking a constitutional lawyer', text: 'The Convention broke its instructions, and the Articles said that any change needed all thirteen states. The new plan took effect with nine. So was the Constitution itself unconstitutional? You will get a wonderful hour out of it. Madison’s own answer was that the people may always remake their government.', src: { label: 'The Federalist, No. 40', url: 'https://avalon.law.yale.edu/18th_century/fed40.asp' } }
   ],
   cards: [
-    { q: 'What was the first constitution of the United States called?', a: 'Articles of Confederation; the Articles of Confederation', p: 'constitution', d: 1 },
-    { q: 'Whose rebellion in Massachusetts in 1786 and 1787 helped to bring about the Constitution?', a: 'Shays; Daniel Shays; Shays’ Rebellion; Shays’s Rebellion; Shays Rebellion', p: 'constitution' },
-    { q: 'What fraction of the enslaved was counted for seats in the House?', a: '3/5; three fifths; three-fifths', p: 'constitution' },
-    { q: 'What promise won over many opponents of the Constitution?', a: 'To add a bill of rights', o: ['To end slavery within 20 years', 'To let states leave at any time', 'To cancel the debts of farmers'], p: 'constitution' },
-    { q: 'Why could Congress not raise money under the Articles?', a: 'It had no power to tax', o: ['It had no treasury building', 'It was not allowed to borrow', 'It met only every four years'], p: 'constitution' }
+    { q: 'What was the first constitution of the United States called?', a: 'Articles of Confederation; the Articles of Confederation; Articles of Confederation and Perpetual Union', p: 'constitution', d: 1, why: 'A confederation is a league, and this one called itself “a firm league of friendship.” The men sent to mend it locked the doors and wrote the Constitution instead.' },
+    { q: 'Whose rebellion in Massachusetts in 1786 and 1787 helped to bring about the Constitution?', a: 'Shays; Daniel Shays; Shays’ Rebellion; Shays’s Rebellion; Shays Rebellion', p: 'constitution', why: 'He had fought at Bunker Hill. When his farmers closed the courts, the nation had no army to send, so Boston merchants paid for one.' },
+    { q: 'What fraction of the enslaved was counted for seats in the House?', a: '3/5; three fifths; three-fifths; three-fifths of a person; three out of five', p: 'constitution', why: 'Southern slaveholders wanted to count everyone in full. That would have given more power to them, and none to the people counted.' },
+    { q: 'What promise won over many opponents of the Constitution?', a: 'To add a bill of rights', o: ['To end slavery within 20 years', 'To let states leave at any time', 'To cancel the debts of farmers'], p: 'constitution', why: 'Virginia said yes by only 89 to 79, with Patrick Henry against. We owe the first ten amendments to the people who lost.' },
+    { q: 'Why could Congress not raise money under the Articles?', a: 'It had no power to tax', o: ['It had no treasury building', 'It was not allowed to borrow', 'It met only every four years'], p: 'constitution', why: 'It could borrow and it could ask. The states, asked for eight million dollars in 1781, had sent about one and a half by the end of 1783.' }
   ],
   deeper: [{ title: 'Unruly Americans and the Origins of the Constitution', by: 'Woody Holton', note: 'The founding from below.' }, { title: 'Ratification', by: 'Pauline Maier', note: 'The year when ordinary people argued about it, town by town.' }]
 });
@@ -106,10 +106,10 @@ PM.addLesson({
     { who: 'A historian of religion', text: 'Follow the canal and you walk through the strangest thirty years in American religion. Rochester’s great revival, the Mormons’ golden plates, the Millerites who waited for the end of the world, the spirit rappers at Hydesville, the women’s rights convention at Seneca Falls: all of them within a day’s walk of the towpath or not much more. When a whole way of life changes in ten years, people look for new certainties. They called it the *burned-over district*.' }
   ],
   cards: [
-    { q: 'Which canal, opened in 1825, joined the Great Lakes to the Atlantic?', a: 'Erie Canal; Erie; the Erie Canal', p: 'marketrev', d: 1 },
-    { q: 'What did the cotton gin do to the demand for enslaved labor?', a: 'It raised it greatly', o: ['It lowered it', 'It left it unchanged'], p: 'marketrev' },
-    { q: 'What do historians call the change to working for a distant market in the early 1800s?', a: 'market revolution; the market revolution', p: 'marketrev' },
-    { q: 'About how many enslaved people were moved from the upper to the lower South between 1790 and 1860?', a: 'A million', o: ['Ten thousand', 'A hundred thousand', 'Ten million'], p: 'marketrev', d: 3 },
+    { q: 'Which canal, opened in 1825, joined the Great Lakes to the Atlantic?', a: 'Erie Canal; Erie; the Erie Canal; Eerie Canal', p: 'marketrev', d: 1, why: 'It ran to the lake it is named for, through the one low gap in the Appalachians. Jefferson had called the idea “little short of madness.”' },
+    { q: 'What did the cotton gin do to the demand for enslaved labor?', a: 'It raised it greatly', o: ['It lowered it', 'It left it unchanged'], p: 'marketrev', why: 'Getting the seeds out had been the bottleneck. With that gone, it paid to plant cotton everywhere, and planting, weeding and picking still took hands.' },
+    { q: 'What do historians call the change to working for a distant market in the early 1800s?', a: 'market revolution; the market revolution', p: 'marketrev', why: 'Ohio’s corn walked to market as pigs until cheap transport let farmers sell wheat in Manhattan. The historian Daniel Walker Howe rejects the phrase: markets, he says, were nothing new.' },
+    { q: 'About how many enslaved people were moved from the upper to the lower South between 1790 and 1860?', a: 'A million', o: ['Ten thousand', 'A hundred thousand', 'Ten million'], p: 'marketrev', d: 3, why: 'The historian Ira Berlin called it the Second Middle Passage. It moved far more people than the first had ever brought to the United States.' },
     { q: 'What was the nickname of the revival-swept region along the Erie Canal?', a: 'burned-over district; the burned-over district; burned over district; burnt-over district', p: 'reform', d: 4, why: 'So many revivals had swept through that there was supposedly no fuel left to burn.' }
   ],
   deeper: [{ title: 'What Hath God Wrought', by: 'Daniel Walker Howe', note: 'The United States from 1815 to 1848. A big, generous book.' }]
@@ -135,11 +135,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Why didn’t they just buy everyone’s freedom?” Britain did it in 1833 for about 800,000 people. In 1861 Lincoln tried it in Delaware, where there were fewer than 1,800 enslaved people. He offered about 400 dollars for each. The bill looked one vote short and was dropped, and the other border states said no as well. The war cost far more than the whole price would have been, in money, and that is before you count about 700,000 dead.', src: { label: 'Mr. Lincoln and Freedom: Compensated Emancipation', url: 'https://www.mrlincolnandfreedom.org/civil-war/congressional-action-inaction/compensated-emancipation/' } }
   ],
   cards: [
-    { q: 'Which Supreme Court decision of 1857 said that Congress could not ban slavery in the territories?', a: 'Dred Scott; Dred Scott v. Sandford; Scott v. Sandford; Dred Scott decision', p: 'sectional' },
-    { q: 'What percentage of the national vote did Lincoln win in 1860?', a: '40', o: ['25', '52', '61'], p: 'sectional', d: 3 },
-    { q: 'What did South Carolina’s declaration complain about most?', a: 'Northern refusal to return people who had escaped slavery', o: ['High taxes on imported goods and machinery', 'Railroads that bypassed Charleston for other ports', 'The number of soldiers stationed in its forts'], p: 'sectional', d: 3 },
-    { q: 'Which act of 1854 let settlers vote on slavery and led to “bleeding” in the West?', a: 'Kansas-Nebraska Act; Kansas Nebraska Act; Kansas-Nebraska; the Kansas-Nebraska Act', p: 'sectional' },
-    { q: 'Which novel of 1852 turned many northerners against slavery?', a: 'Uncle Tom’s Cabin; Uncle Toms Cabin', p: 'sectional', d: 1 }
+    { q: 'Which Supreme Court decision of 1857 said that Congress could not ban slavery in the territories?', a: 'Dred Scott; Dred Scott v. Sandford; Scott v. Sandford; Dred Scott decision; Dred Scott ruling', p: 'sectional', why: 'Scott sued for his freedom because he had lived where Congress had banned slavery. The new Republican Party’s one common goal, to stop slavery’s spread, was ruled unconstitutional.' },
+    { q: 'What percentage of the national vote did Lincoln win in 1860?', a: '40', o: ['25', '52', '61'], p: 'sectional', d: 3, why: 'Four men split the vote, and nobody got half. The free states alone were enough to elect him, and slaveholders noticed.' },
+    { q: 'What did South Carolina’s declaration complain about most?', a: 'Northern refusal to return people who had escaped slavery', o: ['High taxes on imported goods and machinery', 'Railroads that bypassed Charleston for other ports', 'The number of soldiers stationed in its forts'], p: 'sectional', d: 3, why: 'The document objects to states’ rights, the northern kind: laws that protected people from slave catchers. Taxes on imports do not appear at all.' },
+    { q: 'Which act of 1854 let settlers vote on slavery and led to “bleeding” in the West?', a: 'Kansas-Nebraska Act; Kansas Nebraska Act; Kansas-Nebraska; the Kansas-Nebraska Act; Kansas-Nebraska Bill', p: 'sectional', why: 'In 1820 Congress had banned slavery there “forever,” which turned out to be 34 years. Both sides rushed settlers to Kansas to win the vote, and then they fought.' },
+    { q: 'Which novel of 1852 turned many northerners against slavery?', a: 'Uncle Tom’s Cabin; Uncle Toms Cabin', p: 'sectional', d: 1, why: 'Harriet Beecher Stowe was answering the Fugitive Slave Act, which had brought slave catchers to Boston. Her book sold 300,000 copies in its first year.' }
   ],
   deeper: [{ title: 'Battle Cry of Freedom', by: 'James McPherson', note: 'If you read one book on the war, read this.' }, { title: 'Apostles of Disunion', by: 'Charles B. Dew', note: 'What the states that left told the others. A hundred pages that settle the matter.' }]
 });
@@ -164,10 +164,10 @@ PM.addLesson({
     { who: 'A historian of the South', text: 'Be careful with 1877. It is a neat date for a textbook, and it hides twenty years. In Virginia an alliance of Black and white voters, the Readjusters, ran the state until 1883. In North Carolina a similar alliance governed until 1898, when armed white men overthrew the elected government of Wilmington and killed dozens of people, perhaps many more. It is often called the only successful coup in American history.' }
   ],
   cards: [
-    { q: 'Which amendment promises the equal protection of the laws?', a: '14; 14th; fourteenth; the fourteenth; 14th Amendment; Fourteenth Amendment', p: 'amendments' },
-    { q: 'What do we call farming someone else’s land for a share of the crop?', a: 'sharecropping; share cropping', p: 'reconstruction', d: 1 },
+    { q: 'Which amendment promises the equal protection of the laws?', a: '14; 14th; fourteenth; the fourteenth; 14th Amendment; Fourteenth Amendment', p: 'amendments', why: 'Freedom, equality, the vote: the Thirteenth, Fourteenth and Fifteenth follow in that order. The civil rights movement won its cases with the middle one.' },
+    { q: 'What do we call farming someone else’s land for a share of the crop?', a: 'sharecropping; share cropping; crop sharing', p: 'reconstruction', d: 1, why: 'A family could raise cotton worth 300 dollars and still end the year in debt. They bought on credit at the landowner’s store, and he kept the books.' },
     { q: 'What did the Supreme Court decide in *United States v. Cruikshank* in 1876?', a: 'Washington could not punish private killers', o: ['Schools could be kept separate by race', 'Black men could not sit on juries', 'The states could tax voters'], p: 'reconstruction', d: 4 },
-    { q: 'Who wrote *Black Reconstruction* in 1935?', a: 'W. E. B. Du Bois; Du Bois; WEB Du Bois; W.E.B. DuBois; DuBois', p: 'reconstruction', d: 3 },
+    { q: 'Who wrote *Black Reconstruction* in 1935?', a: 'W. E. B. Du Bois; Du Bois; WEB Du Bois; W.E.B. DuBois; DuBois; William Edward Burghardt Du Bois', p: 'reconstruction', d: 3, why: 'He put the whole story in one sentence: “The slave went free; stood a brief moment in the sun; then moved back again toward slavery.”' },
     { q: 'In which city did armed white men overthrow the elected government in 1898?', a: 'Wilmington; Wilmington, North Carolina', p: 'jimcrow', d: 4, why: 'They also burned the office of the *Daily Record*, a Black newspaper. The state’s own commission told the full story only in 2006.' }
   ],
   deeper: [{ title: 'Reconstruction: America’s Unfinished Revolution', by: 'Eric Foner', note: 'The standard work. There is a shorter version too.' }]
@@ -193,11 +193,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Is it still going on?” Since about 1970 it has run the other way. Atlanta, Houston, Dallas and Charlotte have gained Black families from Chicago, New York and Los Angeles, and many of the newcomers are graduates. Ask what that says about the North, and what it says about the South.' }
   ],
   cards: [
-    { q: 'What do historians call the movement of six million Black Americans out of the South between about 1915 and 1970?', a: 'Great Migration; the Great Migration', p: 'migration', d: 1 },
+    { q: 'What do historians call the movement of six million Black Americans out of the South between about 1915 and 1970?', a: 'Great Migration; the Great Migration', p: 'migration', d: 1, why: 'No president ordered it and no leader led it. In 1910 nearly nine in ten Black Americans lived in the South, and in 1970 little more than half.' },
     { q: 'Which Chicago newspaper encouraged Black southerners to come north?', a: 'Chicago Defender; Defender; the Defender', p: 'jimcrow', d: 4, why: 'Its founder, Robert Abbott, had come from Georgia himself. He even announced a date, May 15, 1917, for a “Great Northern Drive.”' },
-    { q: 'What do geographers call it when newcomers follow relatives and neighbors to the same place?', a: 'chain migration', p: 'migration' },
-    { q: 'What was it called when agencies marked Black neighborhoods as too risky for home loans?', a: 'redlining; red-lining; red lining', p: 'civilrights' },
-    { q: 'Families from Mississippi most often moved to which city?', a: 'Chicago', p: 'migration' }
+    { q: 'What do geographers call it when newcomers follow relatives and neighbors to the same place?', a: 'chain migration', p: 'migration', why: 'Each arrival is a link that pulls in the next. Little Italys and Chinatowns grew that way.' },
+    { q: 'What was it called when agencies marked Black neighborhoods as too risky for home loans?', a: 'redlining; red-lining; red lining; red lines; redline; redlined', p: 'civilrights', why: 'On federal maps of the 1930s the areas graded riskiest were colored red. The loans went to the suburbs, and so did the families who got them.' },
+    { q: 'Families from Mississippi most often moved to which city?', a: 'Chicago', p: 'migration', why: 'The tracks led there. The Illinois Central took Muddy Waters north in 1943, and the Delta blues became the Chicago blues.' }
   ],
   deeper: [{ title: 'The Warmth of Other Suns', by: 'Isabel Wilkerson', note: 'Three lives, one migration. Many people’s favorite work of American history.' }]
 });
@@ -222,11 +222,11 @@ PM.addLesson({
     { who: 'A statistician', text: 'Simpson’s paradox has a famous cousin at Berkeley. In 1973 the graduate school had admitted 44 percent of the men who applied and 35 percent of the women. Department by department, there was little sign of a bias against women, and in several it ran the other way. Women had applied to the departments that were hardest to get into. The numbers alone cannot tell you which table is the right one. For that you need to know how the world produced them.', src: { label: 'Bickel, Hammel and O’Connell (1975), Science', url: 'https://doi.org/10.1126/science.187.4175.398' } }
   ],
   cards: [
-    { q: 'In which year was the law passed that banned segregation in restaurants, hotels and jobs?', a: '1964', p: 'civilrights', d: 1 },
-    { q: 'What do we call talking without end to keep a bill from a vote in the Senate?', a: 'filibuster; a filibuster; filibustering', p: 'congress', d: 1 },
+    { q: 'In which year was the law passed that banned segregation in restaurants, hotels and jobs?', a: '1964', p: 'civilrights', d: 1, why: 'Kennedy asked for it in June 1963, after police dogs had been turned on children in Birmingham. Johnson signed it the next summer.' },
+    { q: 'What do we call talking without end to keep a bill from a vote in the Senate?', a: 'filibuster; a filibuster; filibustering', p: 'congress', d: 1, why: 'The word once meant a pirate. Against the Civil Rights Act, southern senators held the floor in teams for 60 working days.' },
     { q: 'Which Republican leader’s support made it possible to end the debate in 1964?', a: 'Everett Dirksen; Dirksen', p: 'congress', d: 4, why: 'One of the Senate’s office buildings carries his name.' },
     { q: 'What is it called when a trend in every group turns around in the total?', a: 'Simpson’s paradox; Simpson paradox; Simpsons paradox', p: 'probability', d: 4, why: 'It happens when the groups are of very different sizes and a hidden factor drives the result.' },
-    { q: 'Which law of 1965 sent federal registrars to the South?', a: 'Voting Rights Act; the Voting Rights Act; Voting Rights Act of 1965; VRA', p: 'civilrights' }
+    { q: 'Which law of 1965 sent federal registrars to the South?', a: 'Voting Rights Act; the Voting Rights Act; Voting Rights Act of 1965; VRA; Voter Rights Act', p: 'civilrights', why: 'The Civil Rights Act had done little for the vote, so people marched again, at Selma. In Mississippi, Black registration then rose from about 7 percent to about 60.' }
   ],
   deeper: [{ title: 'An Idea Whose Time Has Come', by: 'Todd S. Purdum', note: 'The whole fight, day by day.' }, { title: 'Parting the Waters', by: 'Taylor Branch', note: 'The first volume of the great history of the King years.' }]
 });

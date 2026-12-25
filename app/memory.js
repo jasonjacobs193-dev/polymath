@@ -19,7 +19,7 @@
   };
   PM.fsrs = { recall, gap, next };
   /* Ask again when the chance of still knowing it has dropped to this. The heart of a lesson is kept fresher than one place among hundreds. */
-  const KEEP = { q: 0.85, p: 0.85, x: 0.85, c: 0.9, s: 0.9, u: 0.9 };
+  const KEEP = { q: 0.85, p: 0.85, x: 0.85, w: 0.85, c: 0.9, s: 0.9, u: 0.9 };
 
   PM.LEVELS = ['Unexplored', 'Recognize', 'Recall', 'Explain', 'Apply', 'Teach'];
   /* What you may say about a topic before anything is proven: the number in the record (it never changes), the answer in the scan, the name on the map, and the height in the key of the map. */
@@ -30,7 +30,7 @@
 
   PM.blankState = () => ({ gone: {},
     topics: {}, items: {}, lessons: {}, scan: {}, foils: {}, skills: {}, assessed: {}, days: {}, minutes: {}, asides: {}, clues: {}, flags: {}, settings: {},
-    custom: {}, cards: {}, notes: [], said: [], mains: [], sureness: [[0, 0], [0, 0], [0, 0]], answers: 0, first: 0, last: 0
+    custom: {}, cards: {}, meant: {}, notes: [], said: [], mains: [], sureness: [[0, 0], [0, 0], [0, 0]], answers: 0, first: 0, last: 0
   });
   const topicState = (st, id) => st.topics[id] || (st.topics[id] = { h: 0, first: 0, last: 0, right: 0, wrong: 0, items: {}, inferred: 0 });
 
@@ -63,22 +63,25 @@
       case 'ans': {
         active = true; st.answers++;
         if (ev.c != null) { st.sureness[ev.c][0]++; if (ev.ok) st.sureness[ev.c][1]++; }
-        const grade = !ev.ok || ev.c === 0 ? 1 : ev.c === 1 ? 2 : 3;
-        if (ev.q) {
-          const old = st.items[ev.q]; let mem;
+        /* "Fairly sure" makes a difference only the first time a question comes up: it may then have been known for years, or worked out just now. After that, right is right, and caution costs nothing. Your own questions have their own answer for it: "Got it, just." */
+        const id = ev.m === 'c' && ev.ok && ev.c > 0 ? '' : ev.q || '' /* a clue comes back only if it was missed or guessed */, old = id && st.items[id], kind = id[0], unsure = ev.c === 1 && (kind === 'u' || (kind !== 'c' && !(old && old.n))), grade = !ev.ok || ev.c === 0 ? 1 : unsure ? 2 : 3;
+        if (id) {
+          let mem; const run = grade > 1 ? (old && old.run || 0) + 1 : 0;
           if (!old && ev.m === 'a' && grade > 1) mem = { S: grade === 3 ? 45 : 14, D: grade === 3 ? 3 : 5 };  // already known from before the app
           else if (!old && ev.m === 'd' && grade > 1) mem = { S: grade === 3 ? 45 : 14, D: grade === 3 ? 3 : 5 };
-          else if (!old && ev.q[0] === 'x' && grade > 1) mem = { S: 16, D: 5 };                                     // a whole topic explained: come back in a month
-          else mem = next(old, grade, old ? day - old.last : 0);
+          else if (!old && kind === 'x' && grade > 1) mem = { S: 16, D: 5 };                                     // a whole topic explained: come back in a month
+          else mem = next(old && !old.n && grade === 1 ? null /* missed the first time it was asked: nothing to forget yet */ : old, grade, old ? day - old.last : 0);
+          /* A card that was hard at first and has been right three times in a row since is not that hard any more. */
+          if (run > 2 && mem.D > 5) mem.D = Math.max(5, mem.D - 0.7);
           const wrongAssess = !old && ev.m === 'a' && grade === 1;
-          st.items[ev.q] = { S: mem.S, D: mem.D, last: day, due: day + (wrongAssess ? 2 + PM.hash(ev.q) % 20 : Math.max(ev.q[0] === 'x' ? 7 : 1, gap(mem.S, KEEP[ev.q[0]]))), d: Math.max(ev.d || 2, old && old.d || 0), n: (old ? old.n : 0) + 1, slips: (old ? old.slips : 0) + (grade === 1 ? 1 : 0), ok: !!ev.ok, c: ev.c == null ? 1 : ev.c, p: ev.p || [] };
+          st.items[id] = { S: mem.S, D: mem.D, last: day, due: day + (wrongAssess ? 2 + PM.hash(id) % 20 : Math.max(kind === 'x' ? 7 : 1, gap(mem.S, KEEP[kind]))), d: Math.max(ev.d || 2, old && old.d || 0), n: (old ? old.n : 0) + 1, run, slips: (old ? old.slips : 0) + (grade === 1 ? 1 : 0), ok: !!ev.ok, c: ev.c == null ? 1 : ev.c, p: ev.p || [] };
         }
-        const before = ev.q && st.items[ev.q].n > 1 ? st.items[ev.q].S : 0;
-        for (const id of ev.p || []) {
-          const T = topicState(st, id); if (ev.q) T.items[ev.q] = 1;
-          if (ev.q && ev.q.startsWith('p:')) { ev.ok ? T.right++ : T.wrong++; T.last = day; T.first = T.first || day; } else learn(T, ev, day, before);
+        const before = id && st.items[id].n > 1 ? st.items[id].S : 0;
+        for (const t of ev.p || []) {
+          const T = topicState(st, t); if (id) T.items[id] = 1;
+          if (kind === 'p') { ev.ok ? T.right++ : T.wrong++; T.last = day; T.first = T.first || day; } else learn(T, ev, day, before);
         }
-        if (ev.q && ev.q.startsWith('s:')) { const k = st.skills[ev.q.slice(2)] = st.skills[ev.q.slice(2)] || { p: null, right: 0, wrong: 0, passed: 0 }; ev.ok ? k.right++ : k.wrong++; }
+        if (kind === 's') { const k = st.skills[id.slice(2)] = st.skills[id.slice(2)] || { p: null, right: 0, wrong: 0, passed: 0 }; ev.ok ? k.right++ : k.wrong++; }
         break;
       }
       case 'scan': active = true; if (ev.f) st.foils[ev.p] = ev.r; else st.scan[ev.p] = ev.r; break;
@@ -92,6 +95,8 @@
         break;
       case 'aside': active = true; st.asides[ev.a] = day; break;
       case 'clue': active = true; st.clues[ev.a] = ev.ok ? 1 : 0; break;
+      /* "I meant the same": the answer itself has been counted as right already (S.use). From now on this wording is accepted for that question. */
+      case 'same': if (ev.q && ev.text) (st.meant[ev.q] = st.meant[ev.q] || []).push(ev.text); if (/^l:clue\./.test(ev.q || '')) st.clues[ev.q.slice(7)] = 1; break;
       case 'time': st.minutes[day] = (st.minutes[day] || 0) + ev.min; break;
       case 'set': st.settings[ev.key] = ev.val; break;
       case 'flag': st.flags[ev.q] = { note: ev.note || '', t: ev.t, where: ev.where || '', text: ev.text || '' }; break;

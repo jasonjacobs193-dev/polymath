@@ -1,7 +1,7 @@
 /* What to study next.
    A session is a list of parts. Each part is plain data, so it can be saved after every answer and picked up later. */
 (function () {
-  const st = () => PM.store.state, today = () => PM.dayNumber(PM.now());
+  const st = () => PM.store.state, today = () => PM.dayNumber(PM.now()), meant = id => st().meant[id] || [] /* what you have said means the same */, also = (list, ...ids) => ({ accept: list.concat(...ids.map(meant)), known: list.length } /* the first ones are the app’s own */);
   const flagged = q => !!st().flags[q];
 
   /* ---------- one question, built from an item id ---------- */
@@ -16,7 +16,7 @@
       const cut = key.lastIndexOf('.'), L = PM.lesson[key.slice(0, cut)], c = L && L.cards[+key.slice(cut + 1)]; if (!c) return null;
       const base = { t: 'q', id, prompt: c.q, why: c.why || '', depth: c.d || 2, topics: [c.p || L.topics[0]], from: L.title };
       if (c.o) { const all = r.shuffle([c.a].concat(c.o)); return Object.assign(base, { kind: 'mc', options: all, right: all.indexOf(c.a) }); }
-      const acc = c.a.split(';').map(x => x.trim()); return Object.assign(base, { kind: 'text', accept: acc, show: acc[0] });
+      const acc = c.a.split(';').map(x => x.trim()); return Object.assign(base, { kind: 'text', show: acc[0] }, also(acc, id));
     }
     if (kind === 'x') {
       const T = PM.findTopic(key); if (!T) return null; const facts = (PM.byTopic[key] || []).map(q => PM.question[q].why).slice(0, 3);
@@ -28,7 +28,7 @@
       const set = PM.placeSet[P.set], base = { t: 'q', id, depth: 2, topics: [set.topic], place: k, set: set.id, why: P.hook };
       if (what === 'cap') {
         const typed = r.next() < 0.35 && (st().items[id] || {}).n > 1;
-        if (typed) return Object.assign(base, { kind: 'text', prompt: `What is the capital of ${P.name}?`, accept: P.capitals, show: P.capital, map: true });
+        if (typed) return Object.assign(base, { kind: 'text', prompt: `What is the capital of ${P.name}?`, show: P.capital, map: true }, also(P.capitals, id));
         const others = r.shuffle(set.places.filter(x => x !== k && PM.place[x].capital && !P.capitals.includes(PM.place[x].capital))).slice(0, 3).map(x => PM.place[x].capital), all = r.shuffle([P.capital, ...others]);
         return Object.assign(base, { kind: 'mc', prompt: `What is the capital of ${P.name}?`, options: all, right: all.indexOf(P.capital), map: true });
       }
@@ -38,6 +38,7 @@
       }
       return Object.assign(base, { kind: 'map', prompt: `Find ${P.name}` });
     }
+    if (kind === 'w') { const C = PM.clue[key]; return C ? Object.assign({ t: 'q', id, kind: 'text', prompt: C.clue, show: C.answers[0], why: C.how, depth: 3, topics: [C.topic], clue: true }, also(C.answers, id, 'l:clue.' + key)) : null; }
     if (kind === 'u') { const c = st().cards[key]; return c ? { t: 'q', id, kind: 'self', prompt: c.q, back: c.a, depth: 3, topics: [c.topic], why: '', own: true } : null; }
     return null;
   };
@@ -45,10 +46,10 @@
 
   /* ---------- recall: what is due, most fragile first, subjects mixed ---------- */
   const subjectOf = id => { const m = st().items[id], t = m && m.p[0] || (id[0] === 'q' && PM.question[id.slice(2)] || {}).topic, T = PM.topic[t]; return T ? T.subject : 'x'; };
-  PM.has = id => { const k = id.slice(2); switch (id[0]) { case 'q': return !!PM.question[k]; case 's': return !!PM.skill[k]; case 'u': return !!st().cards[k]; case 'x': return !!PM.findTopic(k); case 'p': return !!PM.place[k.slice(0, k.lastIndexOf(':'))]; case 'c': { const L = PM.lesson[k.slice(0, k.lastIndexOf('.'))]; return !!(L && L.cards[+k.slice(k.lastIndexOf('.') + 1)]); } } return false; };
+  PM.has = id => { const k = id.slice(2); switch (id[0]) { case 'q': return !!PM.question[k]; case 's': return !!PM.skill[k]; case 'u': return !!st().cards[k]; case 'x': return !!PM.findTopic(k); case 'w': return !!PM.clue[k]; case 'p': return !!PM.place[k.slice(0, k.lastIndexOf(':'))]; case 'c': { const L = PM.lesson[k.slice(0, k.lastIndexOf('.'))]; return !!(L && L.cards[+k.slice(k.lastIndexOf('.') + 1)]); } } return false; };
   PM.due = day => Object.keys(st().items).filter(id => st().items[id].due <= day && id[0] !== 'x' && !flagged(id) && PM.has(id));
   /* Minutes one card takes. */
-  const COST = { p: 0.2, s: 1.2, x: 3 }; PM.cost = id => COST[id[0]] || 0.35;
+  const COST = { p: 0.2, s: 1.2, x: 3, w: 0.6 }; PM.cost = id => COST[id[0]] || 0.35;
   /* When more is waiting than fits: three in four are cards that have faded to about 70 percent, and every fourth is the weakest of all.
      In simulated years of study, the weakest first made a third of the answers wrong, and never taking the weakest let a tenth more be forgotten.
      Confident mistakes and the first look back at a lesson jump the queue. Places on the map never take more than half the time while something else is waiting. */
@@ -156,7 +157,7 @@
   PM.mathsHeights = p => { const by = {}; for (const s of PM.skills) (by[s.topic] = by[s.topic] || []).push(s); const out = {}; for (const [t, list] of Object.entries(by)) { const known = list.filter(s => p[s.id] >= 0.8); if (known.length) out[t] = +(Math.max(...known.map(s => s.depth)) * (0.35 + 0.65 * known.length / list.length)).toFixed(2); } return out; };
 
   /* ---------- parts ---------- */
-  const log = (k, d) => PM.store.log(k, d);
+  const log = (k, d) => { const e = PM.store.log(k, d); if (k === 'ans') PM.answered = e.i; return e; };      // the last answer, so that it can be taken back
   const answer = (card, res, mode) => log('ans', { q: card.id, p: card.topics, d: card.depth, ok: res.ok ? 1 : 0, c: res.c, m: mode, ms: res.ms });
   const P = PM.part = {};
 
@@ -165,9 +166,13 @@
     size: p => p.items.length + p.again.length, at: p => p.i, minutes: p => Math.max(1, Math.round(p.items.concat(p.again).slice(p.i).reduce((a, id) => a + PM.cost(id), 0))),
     title: p => p.name,
     card: p => { const n = p.items.length; for (; p.i < n + p.again.length; p.i++) { const id = p.i < n ? p.items[p.i] : p.again[p.i - n]; const c = PM.card(id, p.seed + p.i * 7919); if (c && !flagged(id)) { c.retry = p.i >= n; return c; } } return null; },
-    next: (p, res, card) => { if (!card.retry) { answer(card, res, st().items[card.id] ? 'r' : 'a'); if (!res.ok && card.kind !== 'self' && card.t === 'q') p.again.push(card.id); } p.i++; }
+    next: (p, res, card) => { if (!card.retry) { answer(card, res, st().items[card.id] ? 'r' : 'a'); if (!res.ok && card.kind !== 'self' && card.t === 'q') p.again.push(card.id); } p.i++; },
+    /* the answer was right after all, or, if that is taken back, wrong after all */
+    meant: (p, card, yes) => { const k = p.again.lastIndexOf(card.id); if (yes) { if (k >= Math.max(0, p.i - p.items.length)) p.again.splice(k, 1); } else p.again.push(card.id); }
   };
 
+  /* the figure of a page: the one below its text, or else the first between its paragraphs */
+  const figureIn = PM.figureIn = s => s.fig || [].concat(s.p || []).find(x => x && typeof x === 'object' && !x.eq && !x.list && !x.quote);
   P.lesson = {
     make: (id, until) => { const x = st().lessons[id]; return { kind: 'lesson', id, i: x && !x.done ? Math.min(x.at, P.lesson.steps(id).length - 1) : 0, until: until || null, seed: PM.hash(id) }; },
     steps: id => { const L = PM.lesson[id]; return L.all || (L.all = L.steps.concat((L.experts || []).length ? [{ t: 'experts', list: L.experts }] : [], (L.deeper || []).length ? [{ t: 'deeper', list: L.deeper }] : [])); },
@@ -176,10 +181,10 @@
     card: p => {
       const L = PM.lesson[p.id], all = P.lesson.steps(p.id); if (p.over) return null; if (p.i >= all.length) p.i = all.length - 1;      // a new edition can be shorter than the one that was begun
       const s = all[p.i]; if (p.i >= P.lesson.size(p)) return null;
-      const c = Object.assign({}, s, { lesson: p.id, topics: s.topics || [s.topic || L.topics[0]], depth: s.depth || 2, first: p.i === 0 });
+      const c = Object.assign({}, s, { lesson: p.id, topics: s.topics || [s.topic || L.topics[0]], depth: s.depth || 2, first: p.i === 0 }), from = s.again && all[p.i - s.again]; if (from) c.fig = figureIn(from);
       if (s.t === 'ask' || s.t === 'predict') { const r = PM.rng(p.seed + p.i), all = s.keep ? s.options : r.shuffle(s.options); Object.assign(c, { t: 'q', kind: 'mc', prompt: s.q, options: all, right: all.indexOf(s.options[0]), predict: s.t === 'predict', id: 'l:' + p.id + '.' + p.i }); }
-      if (s.t === 'type') Object.assign(c, { t: 'q', kind: 'text', prompt: s.q, accept: s.a, show: s.a[0], id: 'l:' + p.id + '.' + p.i });
-      if (s.t === 'solve') Object.assign(c, { t: 'q', kind: 'maths', prompt: s.q, ans: PM.plainAnswer(s.ans, s.tol), show: s.show || String(s.ans), id: 'l:' + p.id + '.' + p.i });
+      if (s.t === 'type') Object.assign(c, { t: 'q', kind: 'text', prompt: s.q, show: s.a[0], id: 'l:' + p.id + '.' + p.i }, also(s.a, 'l:' + p.id + '.' + p.i));
+      if (s.t === 'solve') Object.assign(c, { t: 'q', kind: 'maths', prompt: s.q, ans: PM.plainAnswer(s.ans, s.tol), show: s.show || String(s.ans), id: 'l:' + p.id + '.' + p.i, meant: meant('l:' + p.id + '.' + p.i) });
       return c;
     },
     next: (p, res, card) => {
@@ -208,9 +213,11 @@
     card: p => { while (p.q[p.i] && !PM.place[p.q[p.i][0]]) p.q.splice(p.i, 1); const x = p.q[p.i]; if (!x || (p.until && p.i >= p.until)) return null; const c = PM.card(`p:${x[0]}:${x[1]}`, p.seed + p.i * 31); c.retry = x[2] > 0; c.teach = true; return c; },
     next: (p, res, card) => {
       const [k, what, tries] = p.q[p.i]; if (!tries) answer(card, res, 'd');
-      if (!res.ok && tries < 3) p.q.splice(Math.min(p.q.length, p.i + 4 + (p.i % 2)), 0, [k, what === 'find' && !tries ? 'name' : what === 'name' ? 'find' : what, tries + 1]);
+      if (!res.ok && tries < 3) P.drill.later(p, p.i, k, what, tries);
       p.i++; const over = p.i >= p.q.length; keep('drill.' + p.set, p, over); if (over) log('done', { l: 'D:' + p.set, s: 'geo' });
-    }
+    },
+    later: (p, i, k, what, tries) => p.q.splice(Math.min(p.q.length, i + 4 + (i % 2)), 0, [k, what === 'find' && !tries ? 'name' : what === 'name' ? 'find' : what, tries + 1]),
+    meant: (p, card, yes) => { const [k, what, tries] = p.q[p.i - 1]; if (yes) { const j = p.q.findIndex((x, n) => n >= p.i && x[0] === k && x[1] === what && x[2] === tries + 1); if (j >= 0) p.q.splice(j, 1); } else P.drill.later(p, p.i - 1, k, what, tries); const over = p.i >= p.q.length; keep('drill.' + p.set, p, over); if (over) log('done', { l: 'D:' + p.set, s: 'geo' }); }
   };
 
   /* A maths skill: try it cold, learn it, practise until solid, then mix it with older skills. */
@@ -302,8 +309,9 @@
     card: p => { const a = PM.aside[p.id]; if (p.i === 0) return { t: 'aside', id: p.id }; if (p.i === 1 && a.ask) { const all = PM.rng(PM.hash(p.id)).shuffle(a.ask.options); return { t: 'q', kind: 'mc', id: 'l:aside.' + p.id, prompt: a.ask.q, options: all, right: all.indexOf(a.ask.options[0]), why: a.ask.why, depth: 2, topics: [a.topic] }; } return null; },
     next: (p, res, card) => { if (card.t === 'q') log('ans', { p: card.topics, d: 2, ok: res.ok ? 1 : 0, c: res.c, m: 'l' }); p.i++; if (p.i >= P.aside.size(p)) log('aside', { a: p.id }); } };
   P.clue = { make: id => ({ kind: 'clue', id, i: 0 }), size: () => 1, at: p => p.i, title: () => 'Work it out', minutes: () => 1,
-    card: p => p.i ? null : { t: 'q', kind: 'text', id: 'l:clue.' + p.id, prompt: PM.clue[p.id].clue, accept: PM.clue[p.id].answers, show: PM.clue[p.id].answers[0], why: PM.clue[p.id].how, depth: 3, topics: [PM.clue[p.id].topic], clue: true },
-    next: (p, res) => { log('ans', { p: [PM.clue[p.id].topic], d: 3, ok: res.ok ? 1 : 0, c: res.c, m: 'c' }); log('clue', { a: p.id, ok: res.ok ? 1 : 0 }); p.i++; } };
+    card: p => p.i ? null : Object.assign({ t: 'q', kind: 'text', id: 'l:clue.' + p.id, prompt: PM.clue[p.id].clue, show: PM.clue[p.id].answers[0], why: PM.clue[p.id].how, depth: 3, topics: [PM.clue[p.id].topic], clue: true }, also(PM.clue[p.id].answers, 'l:clue.' + p.id, 'w:' + p.id)),
+    /* A clue that was missed or guessed joins the recall, under the letter w. */
+    next: (p, res) => { log('ans', Object.assign({ p: [PM.clue[p.id].topic], d: 3, ok: res.ok ? 1 : 0, c: res.c, m: 'c' }, res.ok && res.c > 0 ? {} : { q: 'w:' + p.id })); log('clue', { a: p.id, ok: res.ok ? 1 : 0 }); p.i++; } };
   /* Bring your own lesson: read anything, anywhere, and record what you learned. Works forever, with no content from this app. */
   P.own = { make: (topic, min) => ({ kind: 'own', topic: topic || null, min: min || 15, i: 0 }), size: () => 1, at: p => p.i, title: () => 'Your own study', minutes: p => p.min || 15, card: p => p.i ? null : { t: 'own', topic: p.topic && PM.findTopic(p.topic) ? p.topic : null, part: p }, next: p => { p.i++; } };
 
@@ -382,13 +390,14 @@
   const catchUp = x => {
     const from = parseInt(x.id, 36) || 0, ev = PM.store.events, done = new Set(), asked = new Set();
     for (let i = ev.length - 1; i >= 0 && ev[i].t >= from; i--) { const e = ev[i]; if (e.k === 'ans' && e.q) asked.add(e.q); else if (e.k === 'done') done.add(/^D:/.test(e.l) ? e.l : 'L:' + e.l); else if (e.k === 'skill') done.add('S:' + e.s); else if (e.k === 'adone') done.add('A:' + e.a); else if (e.k === 'aside' || e.k === 'clue') done.add(e.k + ':' + e.a); }
-    x.parts = x.parts.filter((p, n) => {
-      if (n < x.at) return true; const id = p.id || p.set, k = /^(skill|drill|assess)$/.test(p.kind) && PM.half(`${p.kind}.${id}`), ref = ({ lesson: 'L', drill: 'D', skill: 'S', assess: 'A' }[p.kind] || p.kind) + ':' + id;
+    /* the part whose last answer has not been read to the end yet stays, even if nothing more is left in it */
+    const left = p => {
+      const id = p.id || p.set, k = /^(skill|drill|assess)$/.test(p.kind) && PM.half(`${p.kind}.${id}`), ref = ({ lesson: 'L', drill: 'D', skill: 'S', assess: 'A' }[p.kind] || p.kind) + ':' + id;
       if (p.kind === 'recall') { if (p.i < p.items.length) p.items = p.items.filter((q, i) => i < p.i || !asked.has(q)); return p.i < p.items.length + p.again.length; }
       if (!k && done.has(ref)) return false; if (p.kind === 'lesson') p.i = Math.max(p.i, (st().lessons[id] || {}).at || 0);
       if (k && (k.i > p.i || (k.report && !p.report))) Object.assign(p, JSON.parse(JSON.stringify(k)), { until: p.until, total: p.total });
       return !p.until || p.i < p.until || !!p.report;
-    });
+    }, current = x.parts[x.at]; x.parts = x.parts.filter((p, n) => n < x.at || left(p) || (!!x.shown && p === current));
   };
   /* A saved session from an earlier day keeps your place in the lesson but refreshes the recall. */
   PM.resume = () => { try { return waiting(); } catch (e) { console.error(e); return null; /* a damaged session is worth less than a working app */ } };

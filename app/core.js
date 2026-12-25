@@ -5,7 +5,7 @@ globalThis.PM = {
   subjects: [], subject: {}, topics: [], topic: {}, clusters: {},
   questions: [], question: {}, byTopic: {},
   lessons: [], lesson: {}, skills: [], skill: {}, asides: [], aside: {}, clues: [], clue: {},
-  placeSets: [], placeSet: {}, place: {}, programs: {}, books: {}, layout: {}, foils: [], widgets: {}, world: null
+  placeSets: [], placeSet: {}, place: {}, names: {}, programs: {}, books: {}, layout: {}, foils: [], widgets: {}, world: null
 };
 
 (function () {
@@ -48,6 +48,9 @@ globalThis.PM = {
       put(PM.clues, PM.clue, { id, topic, clue, answers: answers.split(';').map(x => x.trim()), how });
     }
   };
+
+  /* rows: "topic | other name; other name; …" (only for finding a topic, content/names.js) */
+  PM.addNames = rows => { for (const l of lines(rows)) { const i = l.indexOf('|'); PM.names[l.slice(0, i).trim()] = l.slice(i + 1).split(';').map(x => x.trim()).filter(Boolean); } };
 
   PM.addPlaces = set => {
     set.places = [];
@@ -99,8 +102,9 @@ globalThis.PM = {
   const UNDER10 = COUNT.slice(1, 10).concat(NTH.slice(1, 10)).join('|'), COMBINED = new RegExp(`\\b(${TENS.join('|')})[ -]+(${UNDER10})\\b`, 'g'), COUNTED = new RegExp(`\\b(${Object.keys(DIGITS).join('|')})\\b`, 'g'), LETTERS = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', đ: 'd', ð: 'd', þ: 'th', ł: 'l', ı: 'i', ə: 'e', ħ: 'h' };
   /* One spelling for everything that says the same: "The Twenty-first Amendment" and "21st amendment", "World War II" and "world war two", "CO₂" and "co2", "1,000" and "a thousand". */
   const strip = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[ßæœøđðþłıəħ]/g, c => LETTERS[c]).replace(/&/g, ' and ').replace(/%/g, ' percent ').replace(/[’‘`ʻʼ'^]/g, '').replace(/\bno[ -]one\b/g, 'noone').replace(/\b(vs|versus)\b/g, 'v').replace(/\bww ?(i{1,2}|[12])\b/g, 'world war $1')
-    .replace(COMBINED, (m, t, o) => { const n = +DIGITS[t] + parseInt(DIGITS[o], 10); return /\D/.test(DIGITS[o]) ? nth(n) : String(n); }).replace(COUNTED, w => DIGITS[w]).replace(/\ba (?=(hundred|thousand|million|billion)\b)/g, '1 ').replace(/([\d.,]*\d) (hundred|thousand|million|billion)\b/g, (m, n, u) => String(Math.round(+n.replace(/,/g, '') * { hundred: 100, thousand: 1e3, million: 1e6, billion: 1e9 }[u]) || m))
-    .replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/(^|[\s(])[-−–](?=[\d.])/g, '$1minus ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(minus|negative) (?=\d)/g, 'neg').replace(/\b(the|a|an|of)\b/g, ' ').replace(/\s+/g, ' ').trim().replace(/ ([ivx]+)\b/g, (m, r) => ROMAN.includes(r) ? ' ' + (ROMAN.indexOf(r) + 1) : m);
+    .replace(COMBINED, (m, t, o) => { const n = +DIGITS[t] + parseInt(DIGITS[o], 10); return /\D/.test(DIGITS[o]) ? nth(n) : String(n); }).replace(COUNTED, w => DIGITS[w]).replace(/\ba (?=(hundred|thousand|million|billion|trillion)\b)/g, '1 ').replace(/([\d.,]*\d) (hundred|thousand|million|billion|trillion)\b/g, (m, n, u) => String(Math.round(+n.replace(/,/g, '') * { hundred: 100, thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 }[u]) || m))
+    .replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/(^|[\s(])[-−–](?=[\d.])/g, '$1minus ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(minus|negative) (?=\d)/g, 'neg').replace(/\b(the|a|an|of)\b/g, ' ').replace(/\s+/g, ' ').trim().replace(/ ([ivx]+)\b/g, (m, r) => ROMAN.includes(r) ? ' ' + (ROMAN.indexOf(r) + 1) : m)
+    .replace(/(\d) (st|nd|rd|th)\b/g, '$1$2').replace(/\bst\b/g, 'saint').replace(/\bmt\b/g, 'mount').replace(/\bart (?=\d)/g, 'article ');
   PM.normal = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[’‘`']/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|a|an|of)\b/g, ' ').replace(/\s+/g, ' ').trim();      // for searching, where half a word must be enough
   /* How many slips turn one word into the other. Two letters the wrong way round are one slip. */
   const slips = (a, b) => {
@@ -108,8 +112,10 @@ globalThis.PM = {
     for (let i = 1; i <= m; i++) { d[i] = [i]; for (let j = 1; j <= n; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); } }
     return d[m][n];
   };
-  const COMPASS = new Set('north south east west northeast northwest southeast southwest northern southern eastern western'.split(' ')), room = n => n < 5 ? 0 : n < 8 ? 1 : n < 12 ? 2 : 3;
+  const COMPASS = new Set(['', 'ern', 'erly', 'ward', 'wards'].flatMap(x => 'north south east west northeast northwest southeast southwest'.split(' ').map(w => w + x))), room = n => n < 5 ? 0 : n < 8 ? 1 : n < 12 ? 2 : 3;
   const kin = (a, b) => { const [s, l] = a.length < b.length ? [a, b] : [b, a]; return s.length > 2 && l.startsWith(s) && /^(s|es|n|an|ian|d|ed|ic|al)$/.test(l.slice(s.length)); };      // glacier and glaciers, India and Indian
+  const against = (a, b) => { const [s, l] = a.length < b.length ? [a, b] : [b, a]; return s.length > 3 && l.endsWith(s) && /^(un|in|im|il|ir|dis|mis|non|de|a|an|sub|pre|re|ex|bi|tri|uni)$/.test(l.slice(0, l.length - s.length)); };      // justified and unjustified, elasticity and inelasticity
+  PM.plain = strip; PM.slips = slips;
   /* Words that look like slips of each other and mean something else, often the opposite. */
   const APART = new Set('conduction convection induction deduction inductive deductive endothermic exothermic ectothermic endotherm exotherm ectotherm hypertonic hypotonic isotonic hypothermia hyperthermia hypothesis hyperbola hyperbole parabola parable biotic abiotic mitosis meiosis stalactite stalactites stalagmite stalagmites sulfide sulfite sulfate nitride nitrite nitrate chloride chlorite chlorate phosphide phosphite phosphate anion cation cathode anode proton photon neutron neuron electron fission fusion alkane alkene alkyne ethane ethene ethyne ethanol methane methanol propane butane glucose glycogen glucagon glycerol ureter urethra genotype phenotype prokaryote eukaryote prokaryotic eukaryotic haploid diploid transcription translation troposphere stratosphere epicenter hypocenter aphelion perihelion apogee perigee meteor meteorite meteoroid refraction reflection diffraction concave convex centripetal centrifugal absorption adsorption latitude longitude altitude organic inorganic aerobic anaerobic autotroph heterotroph autotrophic heterotrophic afferent efferent ellipse ellipsis eclipse numerator denominator radius radium radian sine cosine tangent secant cosecant cotangent integer integral interstate intrastate emigration immigration emigrant immigrant progressive regressive unicameral bicameral monogamy polygamy paleolithic neolithic mesolithic matriarchy patriarchy patrician plebeian secession succession prosecution persecution inflation deflation import export imports exports majority minority plurality nationalism rationalism imperialism empiricism taoism maoism fascism racism monet manet assonance consonance sonnet sonata neurosis psychosis psychology psychiatry anterograde retrograde ontology deontology etymology entomology epistemology astronomy astrology aesthetic ascetic prologue epilogue protagonist antagonist capital capitol'.split(' '));
   /* Everything that is an answer or a choice somewhere in the app. Whoever types one of these for something else is mistaken and has not mistyped. */
@@ -120,18 +126,35 @@ globalThis.PM = {
     for (const L of PM.lessons) { (L.steps || []).forEach(s => { all(s.options); if (s.t === 'type') all(s.a); }); (L.cards || []).forEach(c => { if (typeof c.a === 'string') all(c.a.split(';')); all(c.o); }); } return names;
   };
   const wordsOf = x => typeof x === 'string' ? strip(x).split(' ') : x && typeof x === 'object' ? Object.values(x).flatMap(wordsOf) : [], lessonWords = new WeakMap();
-  const around = card => { const m = card && /^[cl]:(.+)\.\d+$/.exec(card.id || ''), L = m && PM.lesson[m[1]]; if (!L) return null; if (!lessonWords.has(L)) lessonWords.set(L, new Set(wordsOf(L))); return lessonWords.get(L); };
-  /* Typed answers: forgiving about accents, "the", the way numbers are written and small slips of spelling. Strict about short words, numbers and directions, and about any word that would be another answer:
-     Zambia for Gambia, or, in a lesson that speaks of both, exothermic for endothermic. */
+  const around = card => { const m = card && /^[cl]:(.+)\.\d+$/.exec(card.id || ''), L = m && PM.lesson[m[1]]; if (!L) return null; if (!lessonWords.has(L)) lessonWords.set(L, new Set(wordsOf(Object.assign({}, L, { cards: (L.cards || []).map(c => Object.assign({}, c, { why: '' })) })))); return lessonWords.get(L); };
+  /* Words that only say who or what kind of thing is meant. Added to a right answer they change nothing: President Roosevelt, the city of Baghdad. A title counts as one only before a name, because general relativity is not relativity. */
+  const TITLES = new Set('president king queen emperor empress pope saint sir lord lady dr doctor prof professor general admiral captain colonel chief justice judge chairman senator governor prime minister chancellor sultan caliph shah czar tsar pharaoh prince princess duke mr mrs ms'.split(' '));
+  const KINDS = new Set('city town state country island islands strait straits river lake sea ocean gulf bay mountain mountains mount desert peninsula canal province region area zone belt kingdom empire dynasty republic party people peoples language theory law act treaty case effect principle process method system movement it is was were are they its by in on at from with for around about circa ca approximately'.split(' '));
+  /* These turn an answer around, so they are never left out, not even when the question uses them too. */
+  const TURNS = new Set('not no non nor or neither without except than less more fewer half double twice before after under over below above against anti opposite'.split(' '));
+  let lands = null; const STATES = 'al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc us usa uk'.split(' ');
+  const land = () => { if (!lands) { lands = new Set(STATES.concat('united states', 'america', 'england', 'scotland')); for (const P of Object.values(PM.place)) if (/^(US-)?[A-Z]{2,3}$/.test(P.key)) P.names.forEach(n => lands.add(strip(n))); } return lands; };
+  /* Whether `t` says all that `w` says, in any order, and beside it only words that change nothing: those above, initials, words that the question or another right answer uses, a year, or the country or state in which a place lies.
+     "Amendment 14" is the 14th amendment, but a second (an interval in music) is not 2. */
+  const enough = (t, w, near, asked, name) => {
+    const left = (/\d/.test(w) ? t : t.replace(/^1 /, '')).split(' '), bare = x => /(^| )[a-z]/.test(w) ? x.replace(/^(\d+)(st|nd|rd|th)$/, '$1') : x, at = []; let rest = w.split(' ').filter(x => x !== 'and' || left.includes(x)); if (!rest.join('')) return false;
+    for (const f of [(a, b) => a === b, (a, b) => bare(a) === bare(b), near]) rest = rest.filter(x => { const i = left.findIndex(y => y != null && f(y, x)); if (i < 0) return true; if (/\d/.test(x) || COMPASS.has(x)) at.push(i); left[i] = null; return false; });
+    if (rest.length || at.some((x, i) => i && x < at[i - 1])) return false; const more = left.filter(x => x != null); if (name && more.length && land().has(more.join(' ')) && !land().has(w)) return true;
+    return more.every(x => !TURNS.has(x) && !COMPASS.has(x) && x !== 'and' && (KINDS.has(x) || (name && (TITLES.has(x) || /^[a-z]$/.test(x))) || asked.has(x) || asked.has(x + 's') || (/s$/.test(x) && asked.has(x.slice(0, -1))) || (/^1\d{3}$|^20\d\d$/.test(x) && !/\d/.test(w))));
+  };
+  /* Typed answers: forgiving about accents, "the", the way numbers are written, the order of the words and small slips of spelling. Strict about short words, numbers and directions, and about any word that would be another answer:
+     Zambia for Gambia, Guinea-Bissau for Bissau, or, in a lesson that speaks of both, exothermic for endothermic. */
   PM.textMatch = (typed, accepted, card) => {
     const t = strip(typed), want = accepted.map(strip).filter(Boolean), raw = PM.normal(typed), exact = s => String(s).trim().toLowerCase(); if (!t) return !!exact(typed) && accepted.some(a => exact(a) === exact(typed)); if (want.includes(t)) return true;      // π, or a word in Greek letters, has to be the same
     if (/^\d+$/.test(t) && accepted.some(a => { const m = /^\s*([\d,]+) +([a-z]+)( [a-z]+)*\s*$/.exec(a); return !!m && !/^(bce?|ce|ad)$/.test(m[2]) && strip(m[1]) === t; })) return true;      // 300, where 300 miles is meant
-    if (/\d/.test(t) && PM.checkMaths && !/\bbce?\b/.test(t) && accepted.some(a => /^\s*[-−]?([\d,]*\.?\d+\s*%?|\d+\/\d+)\s*$/.test(a) && PM.checkMaths(typed, PM.plainAnswer(a)) === true)) return true;
+    const size = /\b(hundred|thousand|million|billion|trillion)/i.exec(typed), other = !!size && ![(card || {}).prompt || ''].concat(accepted).some(x => x.toLowerCase().includes(size[1].toLowerCase()));      // 13.8 million, where 13.8 billion is meant
+    if (/\d/.test(t) && PM.checkMaths && !other && !/\bbce?\b/.test(t) && accepted.some(a => /^\s*[-−]?([\d,]*\.?\d+\s*%?|\d+\/\d+)\s*$/.test(a) && PM.checkMaths(typed, PM.plainAnswer(a)) === true)) return true;
     if (known().has(t)) return false; const nearby = around(card), solid = s => s.replace(/ /g, '');
-    const near = (a, b) => a === b || kin(a, b) || (!/\d/.test(a + b) && !(a in DIGITS) && !APART.has(a) && !(COMPASS.has(a) && COMPASS.has(b)) && !(nearby && nearby.has(a)) && slips(a, b) <= room(b.length));
-    const close = (x, y) => { const a = x.split(' '), b = y.split(' '); return a.length === b.length ? b.every((w, i) => near(a[i], w)) : !/\d/.test(x + y) && near(solid(x), solid(y)); };
+    const near = (a, b) => a === b || kin(a, b) || (!/\d/.test(a + b) && !(a in DIGITS) && !APART.has(a) && !against(a, b) && !(COMPASS.has(a) && COMPASS.has(b)) && !(nearby && nearby.has(a)) && slips(a, b) <= room(b.length));
+    const close = (x, y) => { const a = x.split(' '), b = y.split(' '); return a.length === b.length ? b.every((w, i) => near(a[i], w)) : !/\d/.test(x + y) && slips(solid(x), solid(y)) < 2 && near(solid(x), solid(y)); };      // rainshadow, but not "not justified"
     if (want.some(w => close(t, w))) return true;
-    return accepted.map(PM.normal).some(a => { const l = a.split(' '); return l.some(w => w in DIGITS) && l.length === raw.split(' ').length && close(raw, a); });      // a slip inside a number word: fourteeth
+    if (accepted.map(PM.normal).some(a => { const l = a.split(' '); return l.some(w => w in DIGITS) && l.length === raw.split(' ').length && close(raw, a); })) return true;      // a slip inside a number word: fourteeth
+    const asked = new Set(strip([(card || {}).prompt || ''].concat(accepted).join(' ')).split(' ').filter(x => !/\d/.test(x))), all = ROMAN.includes(t) ? String(ROMAN.indexOf(t) + 1) : t; return accepted.some(a => { const w = strip(a); return !!w && enough(all, w, near, asked, /^[^a-z]*\p{Lu}/u.test(a)); });
   };
 
   /* ---------- tiny DOM builder (strings become text, never markup) ---------- */

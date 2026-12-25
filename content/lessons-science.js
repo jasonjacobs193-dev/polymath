@@ -19,9 +19,9 @@ PM.addLesson({
     { who: 'An experimental physicist', text: 'In small systems we can watch the law bend. Drag a microscopic bead through water with laser light, and for as long as a second or two it may take heat from the water and turn it into motion. We have a precise formula for how often this happens. The second law is a statement about averages, and it holds because you and I are large.', src: { label: 'Wang and others (2002), Physical Review Letters', url: 'https://doi.org/10.1103/PhysRevLett.89.050601' } }
   ],
   cards: [
-    { q: 'What does entropy count?', a: 'In how many ways the parts can be arranged', o: ['The total energy stored inside an object', 'The number of particles in a system', 'How fast heat flows through a material'], p: 'entropy', d: 3 },
-    { q: 'Whose grave in Vienna carries the formula S = k log W?', a: 'Boltzmann; Ludwig Boltzmann', p: 'entropy' },
-    { q: 'What do we call Maxwell’s imaginary being that sorts fast molecules from slow ones?', a: 'Maxwell’s demon; the demon; demon; Maxwells demon', p: 'entropy' },
+    { q: 'What does entropy count?', a: 'In how many ways the parts can be arranged', o: ['The total energy stored inside an object', 'The number of particles in a system', 'How fast heat flows through a material'], p: 'entropy', d: 3, why: 'Nearly every arrangement of an egg’s parts looks broken, so a broken egg has the higher entropy. That is why no egg ever mends itself.' },
+    { q: 'Whose grave in Vienna carries the formula S = k log W?', a: 'Boltzmann; Ludwig Boltzmann', p: 'entropy', why: 'The idea was his, but he never wrote the formula down. Max Planck did, with “log” for what schools write as “ln.”' },
+    { q: 'What do we call Maxwell’s imaginary being that sorts fast molecules from slow ones?', a: 'Maxwell’s demon; the demon; demon; Maxwells demon', p: 'entropy', why: 'It guards a tiny door between two boxes of gas. One grows hot, the other cold, no work is done, and the second law of thermodynamics is in trouble.' },
     { q: 'According to Landauer, what must release heat?', a: 'Erasing information', o: ['Copying information', 'Reading information', 'Storing information'], p: 'entropy', d: 5, why: 'In principle, all other steps of a computation can be done without any loss.' },
     { q: 'What do physicists call the assumption that the universe began with very low entropy?', a: 'past hypothesis; the past hypothesis', p: 'entropy', d: 5, why: 'The philosopher David Albert gave it this name.' }
   ],
@@ -49,8 +49,8 @@ PM.addLesson({
   ],
   cards: [
     { q: 'Whose theorem links symmetries of nature to conserved quantities?', a: 'Noether; Emmy Noether; Noether’s theorem; Noethers', p: 'energy', d: 4, why: 'Published in 1918. The physicists’ debt to it became clear only decades later.' },
-    { q: 'Energy is conserved because the laws of physics do not change with…', a: 'time', p: 'energy', d: 3 },
-    { q: 'Momentum is conserved because the laws are the same at every…', a: 'place; position; location; point in space; point', p: 'momentum', d: 4, why: 'If one place were special, things would speed up or slow down as they passed it.' },
+    { q: 'Energy is conserved because the laws of physics do not change with…', a: 'time; over time; the passage of time', p: 'energy', d: 3, why: 'If gravity were weaker on Tuesdays, you could lift a stone cheaply, drop it on Wednesday and make energy from nothing, every week.' },
+    { q: 'Momentum is conserved because the laws are the same at every…', a: 'place; position; location; point in space; point; place in space; position in space', p: 'momentum', d: 4, why: 'If one place were special, things would speed up or slow down as they passed it.' },
     { q: 'Who showed in 1956 and 1957 that nature can tell left from right?', a: 'Chien-Shiung Wu; Wu; C. S. Wu; Madame Wu', p: 'particles', d: 4, why: 'Two colleagues who had proposed the test won the Nobel Prize that same year. She did not.' }
   ],
   deeper: [{ title: 'Deep Down Things', by: 'Bruce Schumm', note: 'Particle physics for readers who know some science and want the real ideas.' }]
@@ -74,10 +74,10 @@ PM.addLesson({
     { who: 'A physicist who works on batteries', text: 'Chemists had long known that relativity matters in lead, but nobody had calculated the voltage of a battery that we have used since 1859. When Rajeev Ahuja and his colleagues did the calculation with and without relativity, the difference was striking. It is a good lesson for students. A thing can be in daily use for 150 years and still not be understood.', src: { label: 'Ahuja and others (2011), Physical Review Letters', url: 'https://doi.org/10.1103/PhysRevLett.106.018301' } }
   ],
   cards: [
-    { q: 'Which theory explains why gold is yellow and not silver-colored?', a: 'relativity; special relativity; theory of relativity; the theory of relativity; special theory of relativity; Einstein’s theory of relativity; Einstein’s relativity', p: 'periodic', d: 3 },
-    { q: 'Which color of light does gold absorb, so that it looks yellow?', a: 'blue; blue light', p: 'periodic', d: 3 },
-    { q: 'Which metal is liquid at room temperature partly because of relativity?', a: 'mercury', p: 'periodic', d: 3 },
-    { q: 'What happens to the *s* orbitals of heavy atoms because of relativity?', a: 'They shrink and hold their electrons tighter', o: ['They grow and let their electrons go', 'They split into *p* orbitals', 'They lose their electrons entirely'], p: 'atoms', d: 4 }
+    { q: 'Quantum mechanics alone would make gold look like silver. Which other theory explains its yellow?', a: 'relativity; special relativity; theory of relativity; special theory of relativity; theory of special relativity; relativity theory; relativistic effects; relativistic quantum mechanics; relativistic quantum chemistry; Einstein’s theory of relativity; Einstein’s relativity', p: 'periodic', d: 3, why: 'Gold’s 79 protons drive its innermost electrons to more than half the speed of light. Silver’s 47 manage only about a third.' },
+    { q: 'Which end of the visible spectrum does gold absorb, so that it looks yellow?', a: 'blue; the blue end; blue light; violet; blue and violet; blue-violet; indigo; blue-green; short wavelengths', p: 'periodic', d: 3, why: 'White light minus blue looks yellow. Silver absorbs ultraviolet instead, and you would have to be a bee to notice.' },
+    { q: 'Which metal is liquid at room temperature partly because of relativity?', a: 'mercury; Hg; quicksilver', p: 'periodic', d: 3, why: 'Metals hold together by sharing outer electrons, and relativity leaves mercury little to share. Without it, mercury would be solid, and thermometers would have been invented differently.' },
+    { q: 'What happens to the *s* orbitals of heavy atoms because of relativity?', a: 'They shrink and hold their electrons tighter', o: ['They grow and let their electrons go', 'They split into *p* orbitals', 'They lose their electrons entirely'], p: 'atoms', d: 4, why: 'Even the outermost *s* electrons dive close to the nucleus, where their speed makes them noticeably heavier. Heavier electrons sit closer in.' }
   ],
   deeper: [{ title: 'The Disappearing Spoon', by: 'Sam Kean', note: 'The periodic table as a book of stories.' }]
 });
@@ -101,11 +101,11 @@ PM.addLesson({
     { who: 'An astronomer who measures darkness', text: 'How dark is the darkest sky? From Earth we cannot tell, because dust in the inner solar system scatters sunlight. So we used a spacecraft. New Horizons is now far beyond Pluto, and in 2023 it was pointed at the emptiest patches that we could find. What is left over matches the light of all the galaxies that we know about. It is as faint as the glow on your bedroom wall when a neighbor a mile away opens the refrigerator.', src: { label: 'Postman and others (2024), Astrophysical Journal', url: 'https://doi.org/10.3847/1538-4357/ad5ffc' } }
   ],
   cards: [
-    { q: 'What is the puzzle of the dark night sky called?', a: 'Olbers’ paradox; Olbers paradox; Olbers’s paradox; Olbers', p: 'cosmology', d: 3 },
-    { q: 'What is the main reason why the night sky is dark?', a: 'The universe has a finite age', o: ['Dust absorbs the starlight', 'Stars are too far apart to matter', 'Light grows tired on long journeys'], p: 'cosmology', d: 3 },
+    { q: 'What is the puzzle of the dark night sky called?', a: 'Olbers’ paradox; Olbers paradox; Olbers’s paradox; Olbers; dark night sky paradox; dark night paradox; dark sky paradox', p: 'cosmology', d: 3, why: 'An endless forest shows a tree wherever you look, and an endless universe should show a star. Olbers was at least the fifth to ask why it does not.' },
+    { q: 'What is the main reason why the night sky is dark?', a: 'The universe has a finite age', o: ['Dust absorbs the starlight', 'Stars are too far apart to matter', 'Light grows tired on long journeys'], p: 'cosmology', d: 3, why: 'We see only as far as light has had time to travel. Dust could not keep the sky dark forever, because starlight would heat it until it glowed as well.' },
     { q: 'Which American writer printed the right idea in 1848?', a: 'Edgar Allan Poe; Poe; E. A. Poe', p: 'cosmology', d: 5, why: 'The essay is called *Eureka*. It sold badly.' },
-    { q: 'What is the faint microwave glow from every direction called?', a: 'cosmic microwave background; cosmic microwave background radiation; cosmic background radiation; CMB; CMBR; microwave background; background radiation', p: 'cosmology' },
-    { q: 'About how old is the universe, in billions of years?', a: '13.8; 14; 13.7; 13.8 billion; 14 billion; 13.7 billion', p: 'cosmology', d: 1 }
+    { q: 'What is the faint microwave glow from every direction called?', a: 'cosmic microwave background; cosmic microwave background radiation; cosmic background radiation; CMB; CMBR; microwave background; background radiation; cosmic microwave radiation; cosmic background; relic radiation', p: 'cosmology', why: 'Two scientists cleaned the pigeon droppings out of their antenna to get rid of a hiss. It was the oldest light there is, stretched into microwaves.' },
+    { q: 'About how old is the universe, in billions of years?', a: '13.8; 14; 13.7; 13.8 billion; 14 billion; 13.7 billion', p: 'cosmology', d: 1, why: 'The Earth, at 4.5 billion years, is about a third as old. It missed the first two thirds of everything.' }
   ],
   deeper: [{ title: 'Darkness at Night', by: 'Edward Harrison', note: 'One riddle, followed through four centuries.' }]
 });
@@ -129,11 +129,11 @@ PM.addLesson({
     { who: 'A public health researcher', text: 'Some people credit the end of leaded gasoline with the fall in violent crime in the 1990s. The timing fits in many countries, and lead does harm the parts of the brain that control impulses. But when you put all the studies together and allow for the fact that dull results are seldom published, the effect shrinks. It is real evidence for a smaller claim. We should be as careful with stories that we like as Patterson was with his dishes.', src: { label: 'Higney, Hanley and Moro (2022), Regional Science and Urban Economics', url: 'https://doi.org/10.1016/j.regsciurbeco.2022.103826' } }
   ],
   cards: [
-    { q: 'Who measured the age of the Earth as 4.55 billion years in 1956?', a: 'Clair Patterson; Patterson', p: 'geotime', d: 3 },
-    { q: 'What was he measuring when he found that the modern world was full of it?', a: 'lead', p: 'geotime' },
-    { q: 'What was the age of the Earth measured from?', a: 'Lead in meteorites', o: ['Salt in the oceans', 'Layers of mud', 'Carbon in fossils'], p: 'geotime' },
-    { q: 'Which mineral has given the oldest known pieces of the Earth, up to 4.4 billion years old?', a: 'zircon; zircons', p: 'geotime', d: 4, why: 'Zircon takes in uranium when it forms and shuts out lead, so it is a nearly perfect clock.' },
-    { q: 'After three half-lives, what fraction of a radioactive element is left?', a: '1/8; one eighth; one-eighth; an eighth; 0.125; 12.5%; 12.5 percent', p: 'nuclear' }
+    { q: 'Who measured the age of the Earth as 4.55 billion years in 1956?', a: 'Clair Patterson; Patterson; Clair Cameron Patterson', p: 'geotime', d: 3, why: 'Dust in his own laboratory spoiled his first results, so he built one of the first clean rooms in the world. His number has hardly moved since.' },
+    { q: 'What was he measuring when he found that the modern world was full of it?', a: 'lead; Pb; lead pollution', p: 'geotime', why: 'Old snow in Greenland showed how it shot up with leaded gasoline. With that gone, the lead in American blood fell by 94 percent.' },
+    { q: 'What was the age of the Earth measured from?', a: 'Lead in meteorites', o: ['Salt in the oceans', 'Layers of mud', 'Carbon in fossils'], p: 'geotime', why: 'The Earth has melted and remade its first rocks, but meteorites formed at the same time and kept the record. Carbon dating reaches back only about 50,000 years.' },
+    { q: 'Which mineral has given the oldest known pieces of the Earth, up to 4.4 billion years old?', a: 'zircon; zircons; zircon crystals', p: 'geotime', d: 4, why: 'Zircon takes in uranium when it forms and shuts out lead, so it is a nearly perfect clock.' },
+    { q: 'After three half-lives, what fraction of a radioactive element is left?', a: '1/8; one eighth; one-eighth; an eighth; 0.125; 12.5%; 12.5 percent; 1 over 8; one over eight', p: 'nuclear', why: 'Each half-life halves what is left: 1/2, 1/4, 1/8. After ten of them about a thousandth is still there.' }
   ],
   deeper: [{ title: 'Annals of the Former World', by: 'John McPhee', note: 'Crossing America with geologists. The finest writing on deep time there is.' }]
 });
@@ -158,11 +158,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“The climate has always changed, so why is this a problem?” It has, and that is the reason to worry: it shows that the climate can be pushed. Fifty-six million years ago a burst of carbon warmed the Earth by 5 degrees or so over several thousand years, and life took more than a hundred thousand years to settle down. We are adding carbon some ten times faster, with eight billion people, farms and coastal cities in place.' }
   ],
   cards: [
-    { q: 'Why do nitrogen and oxygen not warm the Earth the way carbon dioxide does?', a: 'They let infrared pass', o: ['They are too heavy', 'They are too cold', 'They reflect sunlight'], p: 'climate' },
+    { q: 'Why do nitrogen and oxygen not warm the Earth the way carbon dioxide does?', a: 'They let infrared pass', o: ['They are too heavy', 'They are too cold', 'They reflect sunlight'], p: 'climate', why: 'The Earth sheds its heat as infrared, which tugs at electric charge. Their molecules, two identical atoms each, have no charged side, but carbon dioxide gets one when it bends.' },
     { q: 'Who showed in 1856 that carbon dioxide warms more in sunlight than ordinary air?', a: 'Eunice Foote; Foote; Eunice Newton Foote', p: 'climate', d: 4, why: 'The first conference paper in physics by an American woman, as far as anyone knows.' },
-    { q: 'About how many degrees Celsius would the Earth warm if carbon dioxide doubled?', a: '3', o: ['0.3', '10', '30'], p: 'climatechange' },
-    { q: 'What is happening to the upper atmosphere while the surface warms?', a: 'It is cooling', o: ['It is warming too', 'It stays the same'], p: 'climatechange', d: 4 },
-    { q: 'What do we call an effect of warming that causes more warming?', a: 'feedback; positive feedback; a feedback; a positive feedback; amplifying feedback; feedback loop; positive feedback loop', p: 'climate' }
+    { q: 'About how many degrees Celsius would the Earth warm if carbon dioxide doubled?', a: '3', o: ['0.3', '10', '30'], p: 'climatechange', why: 'By itself the gas would add a bit more than 1 degree. Extra water vapor and melting ice do most of the rest.' },
+    { q: 'What is happening to the upper atmosphere while the surface warms?', a: 'It is cooling', o: ['It is warming too', 'It stays the same'], p: 'climatechange', d: 4, why: 'High up, more carbon dioxide sends more heat out into space. A brighter Sun would have warmed that air too, so the cooling clears the Sun of suspicion.' },
+    { q: 'What do we call an effect of warming that causes more warming?', a: 'feedback; positive feedback; a feedback; a positive feedback; amplifying feedback; feedback loop; positive feedback loop; reinforcing feedback; self-reinforcing feedback; climate feedback', p: 'climate', why: 'Warmer air holds more water vapor, which traps more heat. You know the word from the howl of a microphone that hears its own loudspeaker.' }
   ],
   deeper: [{ title: 'The Discovery of Global Warming', by: 'Spencer Weart', note: 'How a guess became knowledge. Also free online, in a much longer version.' }]
 });
@@ -187,11 +187,11 @@ PM.addLesson({
     { who: 'A conservation biologist', text: 'By 1995 there were some twenty to thirty panthers left in Florida, with kinked tails, bad hearts and failing sperm. That is drift at work. So eight females were brought in from Texas. Within a few generations the defects became rare and the population tripled. Purists asked whether these were still *Florida* panthers. They were alive.', src: { label: 'Johnson and others (2010), Science', url: 'https://doi.org/10.1126/science.1192891' } }
   ],
   cards: [
-    { q: 'What do we call random change in how common a gene is?', a: 'genetic drift; drift', p: 'evolution' },
-    { q: 'What do we call a sharp fall in numbers that wipes out most genetic variety?', a: 'bottleneck; population bottleneck; genetic bottleneck; a bottleneck', p: 'evolution' },
+    { q: 'What do we call random change in how common a gene is?', a: 'genetic drift; drift; allelic drift', p: 'evolution', why: 'A gene’s share wanders like a drunk on a pier until it falls off one end, 0 or 100 percent. The smaller the population, the bigger the steps.' },
+    { q: 'What do we call a sharp fall in numbers that wipes out most genetic variety?', a: 'bottleneck; population bottleneck; genetic bottleneck; a bottleneck', p: 'evolution', why: 'Few get through the neck, and numbers recover sooner than variety. Northern elephant seals are back to about 200,000 and still almost identical in their DNA.' },
     { q: 'Who proposed in 1968 that most changes in DNA are neutral?', a: 'Motoo Kimura; Kimura', p: 'evolution', d: 4, why: 'He also worked out much of the mathematics of chance in evolution.' },
-    { q: 'What do biologists call the steady ticking of neutral mutations that lets them date common ancestors?', a: 'molecular clock; the molecular clock', p: 'dna', d: 3 },
-    { q: 'Where in the world is human genetic variety greatest?', a: 'Africa; in Africa; sub-Saharan Africa', p: 'humanevolution' }
+    { q: 'What do biologists call the steady ticking of neutral mutations that lets them date common ancestors?', a: 'molecular clock; the molecular clock; genetic clock; evolutionary clock; gene clock; molecular clock hypothesis', p: 'dna', d: 3, why: 'It has to be set, usually with fossils. In 1967 it showed that our line parted from the African apes far later than the fossil experts believed.' },
+    { q: 'Where in the world is human genetic variety greatest?', a: 'Africa; in Africa; sub-Saharan Africa; the African continent; African continent; southern Africa', p: 'humanevolution', why: 'The small groups that left took only part of the variety with them. Two people from neighboring regions of Africa can differ more than a Norwegian and a Japanese person do.' }
   ],
   deeper: [{ title: 'The Island of the Colorblind', by: 'Oliver Sacks', note: 'The neurologist visits Pingelap.' }, { title: 'The Neutral Theory in “Understanding Evolution”', by: 'University of California Museum of Paleontology', note: 'A free and reliable site, made for teachers.' }]
 });

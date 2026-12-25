@@ -2,7 +2,7 @@
    Each event is written the moment it happens, so you can close the app at any point.
    Two copies of the log can always be merged, because events never change and each has its own id. */
 (function () {
-  const S = PM.store = { events: [], ids: new Set(), other: new Map(), off: new Set(), state: PM.blankState(), kv: {}, ready: false, trouble: '', rescue: false, changed: false, shut: false, listeners: [] };
+  const S = PM.store = { events: [], ids: new Set(), other: new Map(), off: new Set(), same: new Set(), state: PM.blankState(), kv: {}, ready: false, trouble: '', rescue: false, changed: false, shut: false, listeners: [] };
   let db = null, chan = null, seq = 0; const pause = ms => new Promise(r => setTimeout(r, ms));
   const ask = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }), byTime = (a, b) => a.t - b.t || (a.i < b.i ? -1 : a.i > b.i ? 1 : 0);
   /* Whoever listens is told how many entries have come in from elsewhere. 0 means that something else has changed. */
@@ -17,15 +17,15 @@
   const SHAPE = {
     ans: { p: may(each(id)), q: may(id), d: may(num), c: may(x => x === 0 || x === 1 || x === 2) }, scan: { p: id, r: num }, step: { l: id, at: may(num) }, done: { l: id, s: may(id), pool: may(each(c => !!c && id(c.q) && may(each(id))(c.p))) }, skill: { s: id },
     adone: { a: id, right: num, of: num, score: may(num), skills: may(table), raise: may(table) }, aside: { a: id }, clue: { a: id }, time: { min: x => num(x) && x >= 0 }, set: { key: id }, flag: { q: id, note: may(str), where: may(str), text: may(str) }, unflag: { q: id },
-    topic: { id, name: str, blurb: may(str), cluster: id, x: num, y: num }, untopic: { id }, card: { id, topic: id, q: str, a: str }, uncard: { id }, note: { topic: id, text: str, source: may(str) }, unnote: { id }, said: { topic: id, q: str, text: str, old: may(id) }, unsaid: { id }, clock: { ids: each(str), by: num, n: may(num) }, undo: { id }
+    topic: { id, name: str, blurb: may(str), cluster: id, x: num, y: num }, untopic: { id }, card: { id, topic: id, q: str, a: str }, uncard: { id }, note: { topic: id, text: str, source: may(str) }, unnote: { id }, said: { topic: id, q: str, text: str, old: may(id) }, unsaid: { id }, clock: { ids: each(str), by: num, n: may(num) }, undo: { id }, same: { a: id, q: may(id), text: may(str) }
   };
   const RULES = Object.fromEntries(Object.entries(SHAPE).map(([k, s]) => [k, Object.entries(s)])), whole = e => !!e && typeof e === 'object' && id(e.i) && id(e.k) && num(e.t) && e.t > 0 && e.t < 8.64e15 /* the last date there is */, sense = e => (RULES[e.k] || []).every(([f, ok]) => ok(e[f]));
   /* An entry as it was written. Where a clock was wrong, `t` has been put right, and `t0` remembers what it was. */
   const raw = e => { if (!('t0' in e)) return e; const { t0, ...r } = e; r.t = t0; return r; };
-  /* Counts one entry, unless a later one of the kind `undo` has taken it back. */
-  S.use = (st, e) => { if (!S.off.has(e.i)) try { PM.apply(st, e); } catch (x) { console.error(x); } };
-  /* Entries of these two kinds change how earlier ones are read, so everything is worked out anew. */
-  const TURNS = /^(clock|undo)$/, every = () => S.other.size ? S.events.concat([...S.other.values()].sort(byTime)) : S.events; S.size = () => S.events.length + S.other.size;
+  /* Counts one entry, unless a later one of the kind `undo` has taken it back. An answer that was marked wrong counts as right once a later entry says that the same was meant. */
+  S.use = (st, e) => { if (!S.off.has(e.i)) try { PM.apply(st, S.same.has(e.i) && !e.ok ? Object.assign({}, e, { ok: 1 }) : e); } catch (x) { console.error(x); } };
+  /* Entries of these kinds change how earlier ones are read, so everything is worked out anew. */
+  const TURNS = /^(clock|undo|same)$/, every = () => S.other.size ? S.events.concat([...S.other.values()].sort(byTime)) : S.events; S.size = () => S.events.length + S.other.size;
   /* What has been taken back: every entry with an undo that has not been taken back itself. The dates do not matter for this, because a clock may be wrong. */
   const undone = all => {
     const of = new Map(), known = new Map(); for (const e of all) if (e.k === 'undo') of.set(e.id, (of.get(e.id) || []).concat(e.i));
@@ -38,7 +38,7 @@
   };
   S.load = list => {
     const all = [], other = new Map(); for (const e of list) if (whole(e)) sense(e) ? all.push(raw(e)) : other.set(e.i, e);
-    S.off = undone(all); const by = shifts(all);
+    S.off = undone(all); S.same = new Set(all.filter(e => e.k === 'same' && !S.off.has(e.i)).map(e => e.a)); const by = shifts(all);
     S.events = (by.size ? all.map(e => by.get(e.i) ? Object.assign({}, e, { t: e.t + by.get(e.i), t0: e.t }) : e) : all).sort(byTime); S.ids = new Set(S.events.map(e => e.i)); for (const i of S.ids) other.delete(i); S.other = other; S.state = S.at();
   };
   /* The state as it stood at the end of a given day, or now. */

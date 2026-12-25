@@ -71,7 +71,7 @@ LBY|Libya|Tripoli|Drinks fossil water, pumped from under the Sahara, that fell a
 EGY|Egypt|Cairo|About 95% of its people live on about 5% of its land: the banks and delta of the Nile.
 SDN|Sudan|Khartoum|The Blue Nile and the White Nile meet at its capital. It has more ancient pyramids than Egypt.` });
 
-  add({ id: 'levant-iran', name: 'Turkey, the Levant, Iraq and Iran', topic: 'geo-mideast', layer: 'countries', view: [25, 24.5, 64, 43], rows: `
+  add({ id: 'levant-iran', name: 'Turkey, the Levant, Iraq and Iran', topic: 'geo-mideast', layer: 'countries', view: [25, 24.5, 64, 43], zoomFor: { LBN: 1, ISR: 1, PSX: 1 }, zoomView: [30.5, 28.6, 41, 37.8], rows: `
 TUR|Türkiye; Turkey|Ankara|Holds both shores of the Bosporus, the only way for ships to leave the Black Sea.
 SYR|Syria|Damascus|Damascus is among the oldest continuously inhabited cities in the world.
 LBN|Lebanon|Beirut|The cedar on its flag recalls the mountain forests that supplied Phoenician shipbuilders.
@@ -81,7 +81,7 @@ JOR|Jordan|Amman|Its shore on the Dead Sea is part of the lowest land on Earth.
 IRQ|Iraq|Baghdad|Ancient Mesopotamia: the land between the Tigris and the Euphrates.
 IRN|Iran|Tehran|A high plateau ringed by mountains. Its main language is Persian, which is related to English, not to Arabic.` });
 
-  add({ id: 'arabia', name: 'The Arabian Peninsula', topic: 'geo-mideast', layer: 'countries', view: [33, 11.5, 61, 33], rows: `
+  add({ id: 'arabia', name: 'The Arabian Peninsula', topic: 'geo-mideast', layer: 'countries', view: [33, 11.5, 61, 33], zoomFor: { QAT: 1, BHR: 1 }, zoomView: [45.5, 20.5, 58.5, 31], rows: `
 SAU|Saudi Arabia|Riyadh|The largest country in the world without a permanent river.
 YEM|Yemen|Sanaa; Sana’a|Overlooks the Bab-el-Mandeb strait. Its port of Mocha gave its name to a coffee.
 OMN|Oman|Muscat|Owns the tip of land that juts into the Strait of Hormuz, cut off from the rest of the country.
@@ -204,7 +204,7 @@ NIC|Nicaragua|Managua|Its huge lake and low ground made it the main rival route 
 CRI|Costa Rica|San José; San Jose|Abolished its army after a civil war in 1948.
 PAN|Panama|Panama City|The isthmus bends, so a ship heading from the Atlantic to the Pacific ends up farther east.` });
 
-  add({ id: 'caribbean', name: 'The Caribbean', topic: 'geo-latam', layer: 'countries', view: [-86, 9.5, -58, 27.5], rows: `
+  add({ id: 'caribbean', name: 'The Caribbean', topic: 'geo-latam', layer: 'countries', view: [-86, 9.5, -58, 27.5], zoomFor: { KNA: 1, ATG: 1, DMA: 1, LCA: 1, VCT: 1, BRB: 1, GRD: 1, TTO: 1 }, zoomView: [-66.5, 9.6, -58, 18.8], rows: `
 CUB|Cuba|Havana; La Habana|The largest Caribbean island, about 150 km from Florida.
 JAM|Jamaica|Kingston|British for about 300 years; its mountain Maroons forced a peace treaty from Britain in 1739.
 HTI|Haiti|Port-au-Prince|The only country founded by a successful slave revolution, in 1804.

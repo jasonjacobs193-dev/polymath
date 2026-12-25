@@ -66,7 +66,9 @@
   const digits = n => { const k = bare(n); return k.op === 'n' && !k.name; }, sums = n => '+-'.includes(bare(n).op), terms = n => sums(n) ? terms(bare(n).a).concat(terms(bare(n).b)) : [n];
   const factors = n => { const k = bare(n); return k.op === '*' ? factors(k.a).concat(factors(k.b)) : k.op === '/' ? factors(k.a) : [k]; };
   const ratio = n => { const k = bare(n); return digits(k) || (k.op === '/' && digits(k.a) && digits(k.b)); }, ten = n => { const k = bare(n); return k.op === '^' && k.a.op === 'n' && k.a.v === 10 && digits(k.b); };
-  const single = (n, whole) => { const k = bare(n), one = whole ? digits : ratio; return one(k) || ten(k) || (k.op === '*' && one(k.a) && ten(k.b)); };      // one number: 12, 3/4, 1 1/2, 0.75, 3*10^5. For a whole number, 24/2 is not finished
+  const single = (n, whole) => { const k = bare(n), one = whole ? digits : ratio; return one(k) || ten(k) || (k.op === '*' && one(k.a) && ten(k.b)) || (!whole && mixed(k)); };      // one number: 12, 3/4, 1 1/2, 1+1/2, 0.75, 3*10^5. For a whole number, 24/2 is not finished
+  /* 1+3/8 or -1-3/8: a mixed number, written as a sum. On the app's own keys there is no space. */
+  const mixed = k => { const part = k.b && bare(k.b); return ((k.op === '+' && k.a.op === 'n') || (k.op === '-' && k.a.op === 'neg' && k.a.a.op === 'n')) && k.b.op !== 'neg' && Number.isInteger(bare(k.a).v) && part.op === '/' && digits(part.a) && digits(part.b) && part.a.v < part.b.v; };
   const rational = v => { if (Math.abs(v - +v.toPrecision(11)) <= 1e-15 * Math.abs(v)) return true; for (let d = 1; d <= 1300; d++) { const k = v * d; if (Math.abs(k - Math.round(k)) < 1e-14 * Math.max(1, Math.abs(k))) return true; } return false; };
   const fixed = n => !any(n, x => x.op === 'v' || x.op === 'f' || !!x.name);
   /* Arithmetic between plain numbers that somebody could still do: 4*16pi, 3^2, 5+2. */
@@ -85,6 +87,12 @@
     exp: 'I read that differently from what you may mean. Put the whole exponent in parentheses, as in e^(2x).', den: 'I read that differently from what you may mean. Put the whole bottom of the fraction in parentheses, as in 1/(2x).', top: 'I read that differently from what you may mean. Put the whole top of the fraction in parentheses, as in (x + 1)/2.', mixed: 'For a mixed number, type a space between the whole number and the fraction, as in 1 1/2.', ln: 'Here, log has base 10. Type ln for the natural logarithm, or give the base, as in log_2(8).',
     percent: 'The question asks for a percent, so multiply by 100.', radians: 'The question asks for radians. A full turn is 2pi of them.', nopercent: 'The question does not ask for a percent, so leave out the percent sign.', more: 'Close, but give one more decimal place, or a fraction.', round: 'Close, but check how you rounded the last digit. You can also type a fraction.', letters: 'The answer is a number, with no letters in it.', plusminus: 'Type one number, without the plus or minus.', pair: 'This needs two numbers, with a comma between them.', comma: 'Put a comma between the numbers.', equation: 'Type only the answer, without the rest of the equation.', open: 'A parenthesis is still open. Close it where it should end.', other: x => `That says what ${x} is. The question asks for something else.`, uses: v => `The answer uses ${v}, and no other letters.`
   };
+  /* The same hints for somebody who types with the app's own keys. Those have √, π and no space. */
+  const KEYS = {
+    [SAY.num]: 'I cannot read that yet. Type a number, such as 12, −0.75, 3/4, 1+1/2, √3/2 or 2π.', [SAY.expr]: 'I cannot read that yet. Try something like −2x^2+5, 3/(x+1), √(x) or e^(2x).', [SAY.mixed]: 'For a mixed number, type a plus between the whole number and the fraction, as in 1+1/2. One fraction, such as 3/2, is fine too.',
+    [SAY.ln]: 'Here, log has base 10. Use ln for the natural logarithm. For any other base, divide, as in ln(8)/ln(2).', [SAY.radians]: 'The question asks for radians. A full turn is 2π of them.'
+  };
+  PM.onKeys = text => KEYS[text] || String(text).replace(/sqrt\((\w+)\)/g, '√$1');
   const LABEL = /^(d?[a-z]{1,2}(_?\d)?'*(\([a-z]([+-][a-z])?\))?|d[a-z]?\/d[a-z]([a-z](\([a-z]\))?)?|f\([a-z]\+h\)-f\([a-z]\)|[a-z]{3,})?$/i;
   /* "x = 5" or "f'(x) = 5": what is before the equals sign, and what is after it. */
   const unlabel = s => {

@@ -20,11 +20,11 @@ PM.addLesson({
     { who: 'A political scientist', text: 'Why did nearly all of the first states live on grain, and so few on potatoes, yams or lentils? James C. Scott’s answer is that grain ripens above ground, all at once, and can be stored and counted. A tax collector could hardly ask for a better plant.', src: { label: 'Scott, Against the Grain (Yale University Press)', url: 'https://yalebooks.yale.edu/book/9780300240214/against-the-grain/' } }
   ],
   cards: [
-    { q: 'Compared with foragers, were early farmers on average taller or shorter?', a: 'Shorter', o: ['Taller', 'About the same'], p: 'neolithic' },
-    { q: 'About how many years ago did the climate turn warm and steady enough for farming?', a: '11,700', o: ['3,000', '50,000', '300,000'], p: 'neolithic', d: 3 },
-    { q: 'Which site in Turkey has huge carved pillars raised before farming began?', a: 'Göbekli Tepe; Gobekli Tepe; Göbeklitepe; Gobeklitepe; Karahan Tepe; Karahantepe', p: 'neolithic', d: 3 },
-    { q: 'What change made wheat easy to harvest and unable to sow itself?', a: 'Ripe seeds stay on the stalk', o: ['Its seeds became poisonous', 'It stopped needing water', 'Its roots became edible'], p: 'neolithic', d: 3 },
-    { q: 'Which two staple grains were first farmed in China?', a: 'Rice and millet', o: ['Wheat and barley', 'Corn and rice', 'Oats and rye'], p: 'neolithic' }
+    { q: 'Compared with foragers, were early farmers on average taller or shorter?', a: 'Shorter', o: ['Taller', 'About the same'], p: 'neolithic', why: 'Foragers ate dozens of kinds of plants and animals, farmers mostly porridge. In the Near East, though, where farming is oldest, height hardly changed.' },
+    { q: 'About how many years ago did the climate turn warm and steady enough for farming?', a: '11,700', o: ['3,000', '50,000', '300,000'], p: 'neolithic', d: 3, why: 'The ice age ended then, and with it the wild swings from one decade to the next. Farming needs next year to be like this year.' },
+    { q: 'Which site in Turkey has huge carved pillars raised before farming began?', a: 'Göbekli Tepe; Gobekli Tepe; Göbeklitepe; Gobeklitepe; Karahan Tepe; Karahantepe; Göbekli; Karahan', p: 'neolithic', d: 3, why: 'Göbekli Tepe is Turkish for “potbelly hill.” Gazelle hunters raised its pillars nearly 7,000 years before the Great Pyramid.' },
+    { q: 'What change made wheat easy to harvest and unable to sow itself?', a: 'Ripe seeds stay on the stalk', o: ['Its seeds became poisonous', 'It stopped needing water', 'Its roots became edible'], p: 'neolithic', d: 3, why: 'Natural selection with a sickle: seeds that fell were lost, and those that held on were sown again. Nobody planned it.' },
+    { q: 'Which two staple grains were first farmed in China?', a: 'Rice and millet', o: ['Wheat and barley', 'Corn and rice', 'Oats and rye'], p: 'neolithic', why: 'Millet grew in the dry north, rice in the wet south. Wheat and barley come from the Fertile Crescent, and corn from Mexico.' }
   ],
   deeper: [{ title: 'Against the Grain', by: 'James C. Scott', note: 'The case against the first states, told with relish.' }, { title: 'The Dawn of Everything', by: 'David Graeber and David Wengrow', note: 'Long, combative and full of surprises.' }]
 });
@@ -50,11 +50,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“If everyone forgot how to read it, how can we?” In the 1830s and 1840s Henry Rawlinson copied a message that a Persian king had carved on a cliff at Behistun in three languages. He stood on ladders on a narrow ledge, and a Kurdish boy climbed with ropes and pegs to reach the last part. One of the scripts was simple enough to crack, using the names of kings known from Greek books. That became the key to the other two, Elamite and Babylonian.' }
   ],
   cards: [
-    { q: 'Which ancient city in today’s Iraq gave us the oldest clay tablets with writing?', a: 'Uruk', p: 'mesopotamia' },
-    { q: 'What was most of the earliest writing used for?', a: 'Keeping accounts', o: ['Recording myths', 'Announcing laws', 'Writing letters'], p: 'writing' },
-    { q: 'What is it called when a picture stands for a sound, as an eye for “I”?', a: 'rebus; rebus principle; the rebus principle; a rebus', p: 'writing', d: 3 },
-    { q: 'Who is often called the first author in history whose name we know?', a: 'Enheduanna; Enheduana', p: 'mesopotamia', d: 3 },
-    { q: 'In what base did the Babylonians count?', a: '60; sixty; base 60; base sixty; base-60; sexagesimal', p: 'mesopotamia' }
+    { q: 'Which ancient city in today’s Iraq gave us the oldest clay tablets with writing?', a: 'Uruk; Warka; Erech', p: 'mesopotamia', why: 'With perhaps 40,000 people it was the largest city the world had yet seen, and too big to run from memory.' },
+    { q: 'What was most of the earliest writing used for?', a: 'Keeping accounts', o: ['Recording myths', 'Announcing laws', 'Writing letters'], p: 'writing', why: 'Nine early tablets in ten list things like grain, beer and sheep. The poets arrived centuries later.' },
+    { q: 'What is it called when a picture stands for a sound, as an eye for “I”?', a: 'rebus; rebus principle; the rebus principle; a rebus; rebus writing; rebus puzzle', p: 'writing', d: 3, why: 'The word is Latin for “by things.” Without this trick you can write down forty sheep but not “I miss you.”' },
+    { q: 'Who is often called the first author in history whose name we know?', a: 'Enheduanna; Enheduana', p: 'mesopotamia', d: 3, why: 'For King Sargon’s daughter the name came with the job: *en* is a high priestess, *hedu-anna* an ornament of heaven. Scholars debate whether she wrote the hymns signed with it.' },
+    { q: 'In what base did the Babylonians count?', a: '60; sixty; base 60; base sixty; base-60; sexagesimal; in sixties', p: 'mesopotamia', why: 'Every clock still does it. An hour and 45 minutes is a Babylonian number: one sixty and forty-five.' }
   ]
 });
 
@@ -78,11 +78,11 @@ PM.addLesson({
     { who: 'A question worth asking a historian', text: 'Eric Cline ends his book *1177 B.C.* by asking whether our own world, with its long supply chains and shared banks, could fail in the same way. Ask a historian and an engineer that question on the same evening. The historian will tell you how different the two cases are. The engineer will go rather quiet.', src: { label: 'Cline, 1177 B.C. (Princeton University Press)', url: 'https://press.princeton.edu/books/paperback/9780691208015/1177-bc' } }
   ],
   cards: [
-    { q: 'Which two metals make bronze?', a: 'Copper and tin', o: ['Copper and zinc', 'Iron and tin', 'Copper and lead'], p: 'bronzeage' },
-    { q: 'Around which year BCE did the palaces of the eastern Mediterranean collapse?', a: '1200', o: ['2500', '1600', '700'], p: 'bronzeage' },
-    { q: 'Raiders attacked Egypt by land and sea at this time. What do historians call them? The…', a: 'Sea Peoples; sea people', p: 'bronzeage' },
+    { q: 'Which two metals make bronze?', a: 'Copper and tin', o: ['Copper and zinc', 'Iron and tin', 'Copper and lead'], p: 'bronzeage', why: 'Copper and zinc make brass. The ship that sank at Uluburun, off Turkey, carried bronze in kit form: ten parts copper to one part tin.' },
+    { q: 'Around which year BCE did the palaces of the eastern Mediterranean collapse?', a: '1200', o: ['2500', '1600', '700'], p: 'bronzeage', why: 'Eric Cline’s book about it is called *1177 B.C.* Within about fifty years the Greek palaces, the Hittite capital and Ugarit had fallen.' },
+    { q: 'Raiders attacked Egypt by land and sea at this time. What do historians call them? The…', a: 'Sea Peoples; sea people', p: 'bronzeage', why: 'Carvings on an Egyptian temple show them with women and children in oxcarts. They may have been refugees as much as raiders.' },
     { q: 'What was the script of the Mycenaean palaces, forgotten after they burned?', a: 'Linear B', p: 'bronzeage', d: 4, why: 'Michael Ventris, an architect, deciphered it in 1952. To his own surprise it turned out to be Greek, 500 years older than Homer.' },
-    { q: 'Why did iron replace bronze after the collapse?', a: 'Its ore is found nearly everywhere', o: ['It weighs much less than bronze', 'It does not rust in damp air', 'It melts at a lower temperature'], p: 'bronzeage', d: 3 }
+    { q: 'Why did iron replace bronze after the collapse?', a: 'Its ore is found nearly everywhere', o: ['It weighs much less than bronze', 'It does not rust in damp air', 'It melts at a lower temperature'], p: 'bronzeage', d: 3, why: 'Iron rusts and is harder to work, but a small kingdom could make its own. Bronze belonged to palaces, iron in time to farmers.' }
   ],
   deeper: [{ title: '1177 B.C.: The Year Civilization Collapsed', by: 'Eric Cline', note: 'The whole mystery, laid out like a detective story.' }]
 });
@@ -106,9 +106,9 @@ PM.addLesson({
     { who: 'A question worth asking a historian of China', text: 'How much of “China” is a story told backward? For about half of the time since the Han, the land was divided or ruled by conquerors from the north. Yet each dynasty wrote the history of the one before it, and so made the line look unbroken. Ask when people began to think of themselves as Chinese.' }
   ],
   cards: [
-    { q: 'About how many people did a Han census count in 2 CE?', a: '58 million', o: ['6 million', '20 million', '150 million'], p: 'han', d: 3 },
-    { q: 'Which empire, Rome’s neighbor to the east, profited from the trade between Rome and Han China?', a: 'Parthia; the Parthians; Parthians; Parthian; Parthian Empire; the Parthian Empire; Persia', p: 'persia' },
-    { q: 'Why could people all over China read the same text, even when their speech differed?', a: 'Characters are not tied to one pronunciation', o: ['Everyone learned the speech of the capital', 'The script had only 26 signs', 'Texts were always read aloud by officials'], p: 'han', d: 3 },
+    { q: 'About how many people did a Han census count in 2 CE?', a: '58 million', o: ['6 million', '20 million', '150 million'], p: 'han', d: 3, why: 'The Roman Empire had about as many. Together the two held perhaps half of humanity, and they knew each other mostly by hearsay.' },
+    { q: 'Which empire, Rome’s neighbor to the east, profited from the trade between Rome and Han China?', a: 'Parthia; the Parthians; Parthians; Parthian; Parthian Empire; the Parthian Empire; Persia; Persians; Arsacid Empire; Arsacids', p: 'persia', why: 'In 97 CE Parthian sailors told a Chinese envoy that the crossing to Rome might take two years. He went home, which suited the middlemen.' },
+    { q: 'Why could people all over China read the same text, even when their speech differed?', a: 'Characters are not tied to one pronunciation', o: ['Everyone learned the speech of the capital', 'The script had only 26 signs', 'Texts were always read aloud by officials'], p: 'han', d: 3, why: 'Readers everywhere learned Literary Chinese, a written language that nobody spoke at home. Educated Europeans long did the same with Latin.' },
     { q: 'What did the Romans call the people who sent them silk?', a: 'Seres; the Seres', p: 'silkroads', d: 5, why: 'The Latin word for silk, *sericum*, comes from the same name. Virgil thought that they combed it from leaves.' }
   ],
   deeper: [{ title: 'Escape from Rome', by: 'Walter Scheidel', note: 'A bold answer to why Europe never got another Rome.' }]
@@ -133,11 +133,11 @@ PM.addLesson({
     { who: 'A musicologist', text: 'A short lute with a pear-shaped body, probably from Central Asia, went both ways along the road. In China it became the *pipa*, and in Persia the *barbat*. In the Arab world its cousin was the *oud*, and when Europeans met “al-oud” in Spain they called it a lute. If you play a pipa next to a Renaissance lute, you are holding a family reunion.' }
   ],
   cards: [
-    { q: 'Which people, from around Samarkand, were the great middlemen of the Silk Roads?', a: 'Sogdians; the Sogdians; Sogdian', p: 'silkroads', d: 3 },
-    { q: 'Which religion came from India to China along these routes?', a: 'Buddhism', p: 'buddhism' },
-    { q: 'What is the oldest dated printed book, found at Dunhuang?', a: 'Diamond Sutra; the Diamond Sutra', p: 'printing', d: 3 },
-    { q: 'How did most goods travel between China and Rome?', a: 'Through a chain of middlemen', o: ['With one merchant all the way', 'By sea around Africa', 'With Roman armies'], p: 'silkroads' },
-    { q: 'In which country was paper invented?', a: 'China', p: 'printing' }
+    { q: 'Which people, from around Samarkand, were the great middlemen of the Silk Roads?', a: 'Sogdians; the Sogdians; Sogdian; Sogdian merchants; Sogdian traders', p: 'silkroads', d: 3, why: 'One of them, stranded at Dunhuang around 313 CE, wrote to her husband that she would rather be a dog’s or a pig’s wife than his. The letter never arrived.' },
+    { q: 'Which religion came from India to China along these routes?', a: 'Buddhism; Mahayana Buddhism; Buddhist', p: 'buddhism', why: 'It suited merchants. It belonged to no one place or caste, and its monasteries along the way offered beds, doctors and even loans.' },
+    { q: 'What is the oldest dated printed book, found at Dunhuang?', a: 'Diamond Sutra; the Diamond Sutra; Vajracchedika; Vajracchedika Sutra; Diamond Cutter Sutra', p: 'printing', d: 3, why: 'Its teaching is said to cut through illusion like a diamond. This copy is from 868, nearly six centuries before the Gutenberg Bible.' },
+    { q: 'How did most goods travel between China and Rome?', a: 'Through a chain of middlemen', o: ['With one merchant all the way', 'By sea around Africa', 'With Roman armies'], p: 'silkroads', why: 'Almost nobody made the whole trip. Each merchant worked one stretch and sold to the next in line, some of them on ships between India and Egypt.' },
+    { q: 'In which country was paper invented?', a: 'China; Han China', p: 'printing', why: 'The craft took more than a thousand years to reach Germany. Samarkand, Baghdad, Spain and Italy all had it earlier, and Gutenberg’s press needed it.' }
   ],
   deeper: [{ title: 'The Silk Roads', by: 'Peter Frankopan', note: 'World history with its center moved to Persia.' }, { title: 'The Silk Road: A New History', by: 'Valerie Hansen', note: 'What the documents from the oases really say.' }]
 });
@@ -162,11 +162,11 @@ PM.addLesson({
     { who: 'An economic historian', text: 'Why did this world lose its lead? The old answers were a book by the theologian al-Ghazali and the Mongols. Neither fits the dates very well, since good science went on long after both. Today people argue about other things: religious schools that drew talent away, rulers who needed clerics’ support, the late arrival of printing, trade routes that moved to the Atlantic. It is an open question, and you should distrust anyone who answers it in one sentence.' }
   ],
   cards: [
-    { q: 'From whose name does the word “algorithm” come?', a: 'al-Khwarizmi; Khwarizmi; al Khwarizmi; Al-Khwārizmī', p: 'abbasid' },
-    { q: 'Which city, founded in 762, was the center of the great translation movement?', a: 'Baghdad', p: 'abbasid' },
-    { q: 'Who showed around 1020 that we see by light entering the eye?', a: 'Ibn al-Haytham; Alhazen; al-Haytham', p: 'abbasid', d: 3 },
-    { q: 'What do you add to $x^2 + 10x$ to complete the square?', a: '25', o: ['5', '10', '100'], p: 'quadratics', d: 3 },
-    { q: 'What gave Baghdad a great advantage over Europe in making books?', a: 'Paper', o: ['The printing press', 'Cheaper sheepskin', 'A shorter alphabet'], p: 'abbasid' }
+    { q: 'From whose name does the word “algorithm” come?', a: 'al-Khwarizmi; Khwarizmi; al Khwarizmi; Al-Khwārizmī; Muhammad ibn Musa al-Khwarizmi; Muhammad al-Khwarizmi; al-Khorezmi', p: 'abbasid', why: 'A Latin version of his arithmetic book begins *Dixit algorizmi*, “So said al-Khwarizmi.” A word in the title of another, *al-jabr*, became algebra.' },
+    { q: 'Which city, founded in 762, was the center of the great translation movement?', a: 'Baghdad', p: 'abbasid', why: 'The caliph al-Mansur laid it out as a perfect circle. For some two hundred years its princes, generals and merchants paid for translations.' },
+    { q: 'Who showed around 1020 that we see by light entering the eye?', a: 'Ibn al-Haytham; Alhazen; al-Haytham; Hasan ibn al-Haytham; al-Hasan ibn al-Haytham; Abu Ali al-Hasan ibn al-Haytham', p: 'abbasid', d: 3, why: 'Looking at the Sun hurts, he pointed out, so something must be coming in. Europe knew him as Alhazen and read him for four hundred years.' },
+    { q: 'What do you add to $x^2 + 10x$ to complete the square?', a: '25', o: ['5', '10', '100'], p: 'quadratics', d: 3, why: 'Draw $x^2$ as a square and the $10x$ as two strips, 5 wide, along two of its sides. The missing corner is 5 by 5.' },
+    { q: 'What gave Baghdad a great advantage over Europe in making books?', a: 'Paper', o: ['The printing press', 'Cheaper sheepskin', 'A shorter alphabet'], p: 'abbasid', why: 'Europe still wrote on animal skins, so a thick book began with a flock of sheep. The printing press was centuries away.' }
   ],
   deeper: [{ title: 'The House of Wisdom', by: 'Jim Al-Khalili', note: 'A physicist born in Baghdad tells the story. A pleasure to read.' }]
 });
@@ -191,9 +191,9 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Why did they stop at Hungary?” In 1242 the Mongol army simply went home. The old answer is that the Great Khan had died and the princes had to choose another. Others point to wet, muddy ground with too little pasture, or to stone castles. We have several good reasons and no document that settles it. That is normal in history, and students should hear it.' }
   ],
   cards: [
-    { q: 'What name do historians give to the century of open trade under Mongol rule?', a: 'Pax Mongolica; the Pax Mongolica; Mongol peace; the Mongol peace', p: 'mongols' },
-    { q: 'How did Genghis Khan organize his army and people?', a: 'In mixed units of ten and a hundred', o: ['By clan, each under its own chief', 'By the kind of horse they owned', 'By religion, with a priest in charge'], p: 'mongols' },
-    { q: 'Which great city, seat of the caliphs, did the Mongols sack in 1258?', a: 'Baghdad', p: 'mongols' },
+    { q: 'What name do historians give to the century of open trade under Mongol rule?', a: 'Pax Mongolica; the Pax Mongolica; Mongol peace; the Mongol peace; Pax Mongolia; Pax Mongol', p: 'mongols', why: '*Pax Mongolica* is modeled on *Pax Romana*. The Mongol version was the peace that follows when everyone who objected is dead, and it was real.' },
+    { q: 'How did Genghis Khan organize his army and people?', a: 'In mixed units of ten and a hundred', o: ['By clan, each under its own chief', 'By the kind of horse they owned', 'By religion, with a priest in charge'], p: 'mongols', why: 'Mixed like that, soldiers were loyal to him and to one another, not to their old clans. Chinese emperors could no longer set tribe against tribe.' },
+    { q: 'Which great city, seat of the caliphs, did the Mongols sack in 1258?', a: 'Baghdad', p: 'mongols', why: 'The sack ended the caliphate there. A year later the conqueror, a grandson of Genghis Khan, paid for a great observatory in Persia.' },
     { q: 'Which monk from near Beijing visited Paris and Rome in the 1280s?', a: 'Rabban Bar Sauma; Bar Sauma; Rabban Sauma', p: 'mongols', d: 5, why: 'His own account, in Persian, is lost. A shortened version survives in Syriac. His companion on the first part of the trip became head of the Church of the East.' }
   ],
   deeper: [{ title: 'Genghis Khan and the Making of the Modern World', by: 'Jack Weatherford', note: 'A lively and admiring account. Read it with the critics in mind.' }]
@@ -220,11 +220,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Did they reach America?” Musa told his host in Cairo that the king before him had sailed into the Atlantic with a great fleet and never come back. It may well be true that ships set out. No object, plant, animal or gene shows that anyone arrived. It is a fine chance to teach the difference between *possible*, *reported* and *shown*.' }
   ],
   cards: [
-    { q: 'Which king of Mali made the pilgrimage to Mecca in 1324?', a: 'Mansa Musa; Musa; Musa I; Mansa Musa I; Kankan Musa; Kanku Musa', p: 'africanempires' },
-    { q: 'Which heavy, everyday good was carried south across the Sahara and traded for gold?', a: 'salt', p: 'africanempires' },
-    { q: 'Which city on the Niger bend became famous for its scholars and books?', a: 'Timbuktu; Tombouctou', p: 'africanempires' },
-    { q: 'Which traveler from Morocco left a description of Mali in 1352?', a: 'Ibn Battuta; Ibn Battutah', p: 'africanempires' },
-    { q: 'According to al-Umari, what happened to the price of gold in Cairo after the king of Mali visited?', a: 'It fell', o: ['It rose', 'It stayed the same'], p: 'africanempires', d: 1 }
+    { q: 'Which king of Mali made the pilgrimage to Mecca in 1324?', a: 'Mansa Musa; Musa; Musa I; Mansa Musa I; Kankan Musa; Kanku Musa; Mansa Moussa; Kankan Moussa; Moussa; Musa Keita', p: 'africanempires', why: '*Mansa* Musa simply means King Musa. Fifty years later a mapmaker in Majorca still drew him on his throne, holding up a gold disk the size of an apple.' },
+    { q: 'Which heavy, everyday good was carried south across the Sahara and traded for gold?', a: 'salt; rock salt; slabs of salt; salt slabs; blocks of salt; Saharan salt', p: 'africanempires', why: 'South of the Sahara, far from any coast, there was almost none. At the desert mines of Taghaza even the houses and the mosque were built of it.' },
+    { q: 'Which city on the Niger bend became famous for its scholars and books?', a: 'Timbuktu; Tombouctou; Timbuctoo', p: 'africanempires', why: 'In English its name stands for the middle of nowhere. A visitor around 1510 reported that books made more profit there than any other goods.' },
+    { q: 'Which traveler from Morocco left a description of Mali in 1352?', a: 'Ibn Battuta; Ibn Battutah; Battuta; Batuta; Muhammad ibn Battuta', p: 'africanempires', why: 'By his own account he burst out laughing when the king’s welcoming gift arrived: three loaves of bread, a piece of fried beef and some yogurt.' },
+    { q: 'According to al-Umari, what happened to the price of gold in Cairo after the king of Mali visited?', a: 'It fell', o: ['It rose', 'It stayed the same'], p: 'africanempires', d: 1, why: 'The more there is of something, the less each piece buys. A gold coin went from about 25 silver coins to 22, an ordinary swing for Cairo.' }
   ],
   deeper: [{ title: 'The Golden Rhinoceros', by: 'François-Xavier Fauvelle', note: 'Thirty-four short chapters, each built on one trace of medieval Africa.' }]
 });
@@ -250,11 +250,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Was it the rats?” In India and China around 1900, yes: rats died, and their fleas moved to people. But medieval writers hardly mention dying rats, and the disease moved faster than rats do. When Katharine Dean and her colleagues modeled nine outbreaks, a spread by human fleas and lice fit best in seven of them. It is still being argued.', src: { label: 'Dean and others (2018), PNAS', url: 'https://doi.org/10.1073/pnas.1715640115' } }
   ],
   cards: [
-    { q: 'About what share of Europe’s people died in the Black Death?', a: 'A third to a half', o: ['One in twenty', 'One in ten', 'Nine in ten'], p: 'blackdeath' },
-    { q: 'What happened to real wages in England in the century after the plague?', a: 'They roughly doubled', o: ['They fell by half', 'They stayed the same'], p: 'blackdeath' },
+    { q: 'About what share of Europe’s people died in the Black Death?', a: 'A third to a half', o: ['One in twenty', 'One in ten', 'Nine in ten'], p: 'blackdeath', why: 'In a class of thirty, that is ten to fifteen empty chairs within about four years. Some towns lost even more, and a few places hardly anyone.' },
+    { q: 'What happened to real wages in England in the century after the plague?', a: 'They roughly doubled', o: ['They fell by half', 'They stayed the same'], p: 'blackdeath', why: 'The land was all still there, and the hands to work it were scarce. Laborers ate more meat, drank more ale and took more days off.' },
     { q: 'What do we call the tightening of peasants’ bonds in eastern Europe after 1400?', a: 'second serfdom; the second serfdom', p: 'blackdeath', d: 4, why: 'Friedrich Engels gave it the name. Grain exports to the west made peasant labor worth holding on to.' },
-    { q: 'Which law of 1351 tried to hold English wages at their old level?', a: 'Statute of Laborers; Statute of Labourers', p: 'blackdeath', d: 3 },
-    { q: 'What is the name of the bacterium that causes plague?', a: 'Yersinia pestis; Y. pestis; Yersinia', p: 'blackdeath', d: 3 }
+    { q: 'Which law of 1351 tried to hold English wages at their old level?', a: 'Statute of Laborers; Statute of Labourers; Statute of Labor; Statute of Labour', p: 'blackdeath', d: 3, why: 'Nobody was to ask or pay more than in 1346, before the plague. Thousands did, and were fined.' },
+    { q: 'What is the name of the bacterium that causes plague?', a: 'Yersinia pestis; Y. pestis; Yersinia', p: 'blackdeath', d: 3, why: 'Alexandre Yersin found it in Hong Kong in 1894, and *pestis* is Latin for plague. Its DNA has turned up in the teeth of medieval victims.' }
   ],
   deeper: [{ title: 'A Distant Mirror', by: 'Barbara Tuchman', note: 'The calamitous 1300s through the life of one French knight.' }]
 });
@@ -281,10 +281,10 @@ PM.addLesson({
   ],
   cards: [
     { q: 'Who gave the Columbian exchange its name, in 1972?', a: 'Alfred Crosby; Crosby; Alfred W. Crosby', p: 'columbian', d: 4, why: 'His later book *Ecological Imperialism* asks why Europeans settled so successfully in places with weather like Europe’s.' },
-    { q: 'Which of these came from the Americas?', a: 'Potatoes', o: ['Wheat', 'Bananas', 'Sugarcane'], p: 'columbian', d: 1 },
-    { q: 'Which people from a rival city fought beside Cortés against the Aztecs?', a: 'Tlaxcalans; Tlaxcala; Tlaxcaltecs; Tlaxcallans; Tlaxcalteca; Tlaxcaltecas', p: 'columbian', d: 3 },
-    { q: 'Which mountain in today’s Bolivia supplied much of the world’s silver after 1545?', a: 'Potosí; Potosi; Cerro Rico', p: 'columbian', d: 3 },
-    { q: 'In which country did a large part of American silver end up?', a: 'China', p: 'columbian', d: 3 }
+    { q: 'Which of these came from the Americas?', a: 'Potatoes', o: ['Wheat', 'Bananas', 'Sugarcane'], p: 'columbian', d: 1, why: 'Even Ireland had none before 1492. Bananas and sugarcane seem to belong in the Caribbean, but ships brought them there from the Old World.' },
+    { q: 'Which people from a rival city fought beside Cortés against the Aztecs?', a: 'Tlaxcalans; Tlaxcala; Tlaxcaltecs; Tlaxcallans; Tlaxcalteca; Tlaxcaltecas', p: 'columbian', d: 3, why: 'The Aztecs had fought them for generations and never conquered them. In the final siege, native allies outnumbered the Spaniards by perhaps a hundred to one.' },
+    { q: 'Which mountain in today’s Bolivia supplied much of the world’s silver after 1545?', a: 'Potosí; Potosi; Cerro Rico; Cerro de Potosí', p: 'columbian', d: 3, why: 'In Spanish, something very valuable is still “worth a Potosí.” The mines, 4,000 meters up, were among the deadliest places to work in the Americas.' },
+    { q: 'In which country did a large part of American silver end up?', a: 'China; Ming China; Ming Empire', p: 'columbian', d: 3, why: 'It used silver as money and paid for it in silk and porcelain. From 1571 the metal crossed the Pacific, and for the first time trade circled the Earth.' }
   ],
   deeper: [{ title: '1491', by: 'Charles C. Mann', note: 'The Americas before Columbus, larger and older than most of us were taught.' }, { title: '1493', by: 'Charles C. Mann', note: 'The sequel: how the exchange made the modern world.' }]
 });
@@ -311,11 +311,11 @@ PM.addLesson({
     { who: 'A historian of the United States', text: 'The news ran along the docks. Sailors, many of them Black, carried it from port to port faster than governments did. In 1800 an enslaved blacksmith named Gabriel planned a rising in Virginia with Saint-Domingue in mind. Jefferson, who had cheered for liberty in France, cut off trade with Haiti. The United States did not recognize it until 1862, when the slave states had left Congress.', src: { label: 'US Department of State: The United States and the Haitian Revolution', url: 'https://history.state.gov/milestones/1784-1800/haitian-rev' } }
   ],
   cards: [
-    { q: 'What was Haiti called when it was a French colony?', a: 'Saint-Domingue; Saint Domingue; St. Domingue', p: 'haiti' },
-    { q: 'Which former slave led the revolution until he was seized in 1802?', a: 'Toussaint Louverture; Toussaint; Toussaint L’Ouverture; Louverture; L’Ouverture', p: 'haiti' },
-    { q: 'In which year did Haiti declare independence?', a: '1804', p: 'haiti' },
-    { q: 'What did France demand from Haiti in 1825?', a: 'Payment for lost property, including people', o: ['The return of its army’s weapons', 'A naval base on the north coast', 'A tenth of each year’s coffee harvest'], p: 'haiti', d: 3 },
-    { q: 'What did Napoleon sell in 1803, when he was losing the island?', a: 'Louisiana; the Louisiana Territory; Louisiana Territory', p: 'haiti' }
+    { q: 'What was Haiti called when it was a French colony?', a: 'Saint-Domingue; Saint Domingue; St. Domingue; San Domingue; San Domingo; St. Domingo', p: 'haiti', why: 'Its Spanish form, Santo Domingo, still names the capital of the Dominican Republic next door. Haiti is the older name, used by the island’s first people.' },
+    { q: 'Which former slave led the revolution until he was seized in 1802?', a: 'Toussaint Louverture; Toussaint; Toussaint L’Ouverture; Louverture; L’Ouverture; François-Dominique Toussaint Louverture', p: 'haiti', why: 'He had been a coachman, and he chose the name Louverture himself: it means “the opening,” as in *overture*. The French caught him by inviting him to a meeting.' },
+    { q: 'In which year did Haiti declare independence?', a: '1804; January 1, 1804; 1 January 1804', p: 'haiti', why: 'Napoleon’s army gave up late in 1803. The new country began with the new year, on January 1.' },
+    { q: 'What did France demand from Haiti in 1825?', a: 'Payment for lost property, including people', o: ['The return of its army’s weapons', 'A naval base on the north coast', 'A tenth of each year’s coffee harvest'], p: 'haiti', d: 3, why: 'People who had freed themselves were to pay their former owners for the loss. A fleet brought the bill, and the loans that grew out of it ran until 1947.' },
+    { q: 'What did Napoleon sell in 1803, when he was losing the island?', a: 'Louisiana; the Louisiana Territory; Louisiana Territory; the Louisiana Purchase', p: 'haiti', why: 'It was meant to grow food for the sugar island. Fever and Haiti’s soldiers ended that plan, and the United States doubled in size for 15 million dollars.' }
   ],
   deeper: [{ title: 'The Black Jacobins', by: 'C. L. R. James', note: 'The classic, written in 1938 with fire. Still the place to start.' }, { title: 'Avengers of the New World', by: 'Laurent Dubois', note: 'The best modern account.' }]
 });
@@ -340,11 +340,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Didn’t the Greeks have a steam engine?” Yes: in the first century CE, Hero of Alexandria described a hollow ball that spun on two jets of steam. It was a toy. It wasted nearly all of its heat, there was no metalwork to hold high pressure, and nobody had a flooded coal mine. An invention needs more than an idea. It needs a problem that costs somebody money.' }
   ],
   cards: [
-    { q: 'What name do historians give to the parting of ways between Europe and Asia after 1750?', a: 'Great Divergence; the Great Divergence', p: 'industrial' },
-    { q: 'What did the first steam engines in Britain do?', a: 'Pump water', o: ['Pull trains', 'Spin cotton', 'Drive ships'], p: 'industrial' },
-    { q: 'What does Pomeranz call the overseas land that supplied Britain with sugar, cotton and timber?', a: 'ghost acres; ghost acreage', p: 'industrial', d: 4, why: 'The idea is that trade with the Americas let Britain escape the limits of its own soil.' },
-    { q: 'Which two countries made more than half of the world’s manufactured goods in 1750?', a: 'China and India', o: ['Britain and France', 'China and Japan', 'India and Turkey'], p: 'industrial' },
-    { q: 'By Robert Allen’s argument, which two things together made it pay to invent machines in Britain?', a: 'High wages and cheap coal', o: ['Low wages and cheap cotton', 'High taxes and cheap land', 'Low wages and good roads'], p: 'industrial', d: 3 }
+    { q: 'What name do historians give to the parting of ways between Europe and Asia after 1750?', a: 'Great Divergence; the Great Divergence', p: 'industrial', why: 'Only roads that ran together can diverge. Around 1750 a laborer in Beijing still lived about as well as one in Milan, though not as well as one in London.' },
+    { q: 'What did the first steam engines in Britain do?', a: 'Pump water', o: ['Pull trains', 'Spin cotton', 'Drive ships'], p: 'industrial', why: 'Britain’s mines kept filling with water, and a pump needs only an up-and-down motion. Engines that could turn a wheel came much later.' },
+    { q: 'What does Pomeranz call the overseas land that supplied Britain with sugar, cotton and timber?', a: 'ghost acres; ghost acreage; ghost land', p: 'industrial', d: 4, why: 'The idea is that trade with the Americas let Britain escape the limits of its own soil.' },
+    { q: 'Which two countries made more than half of the world’s manufactured goods in 1750?', a: 'China and India', o: ['Britain and France', 'China and Japan', 'India and Turkey'], p: 'industrial', why: 'Nearly everything was still made by hand, and about half of all people lived in these two countries. Britain made only about 2 percent, by a rough estimate.' },
+    { q: 'By Robert Allen’s argument, which two things together made it pay to invent machines in Britain?', a: 'High wages and cheap coal', o: ['Low wages and cheap cotton', 'High taxes and cheap land', 'Low wages and good roads'], p: 'industrial', d: 3, why: 'Costly hands make a machine worth buying, and cheap fuel makes it worth running. Critics doubt that England’s spinners were really paid so well.' }
   ],
   deeper: [{ title: 'The Great Divergence', by: 'Kenneth Pomeranz', note: 'Demanding, and worth it.' }, { title: 'How the World Became Rich', by: 'Mark Koyama and Jared Rubin', note: 'A short, fair tour of every theory in this lesson.' }]
 });
@@ -370,11 +370,11 @@ PM.addLesson({
     { who: 'A question worth asking a historian', text: 'Pick one person who could have stopped it: the Kaiser, the Austrian foreign minister Berchtold, the Tsar, the British foreign secretary Grey. Ask what he should have done on which day, and what would have happened next. You will learn more than from any list of causes.', src: { label: 'The “Willy-Nicky” telegrams, World War I Document Archive', url: 'https://wwi.lib.byu.edu/index.php/The_Willy-Nicky_Telegrams' } }
   ],
   cards: [
-    { q: 'In which city was Archduke Franz Ferdinand shot?', a: 'Sarajevo', p: 'ww1', d: 1 },
-    { q: 'What do historians call Germany’s promise of support to Austria-Hungary in early July 1914?', a: 'blank check; the blank check; blank cheque', p: 'ww1' },
-    { q: 'The invasion of which neutral country brought Britain into the war?', a: 'Belgium', p: 'ww1' },
+    { q: 'In which city was Archduke Franz Ferdinand shot?', a: 'Sarajevo', p: 'ww1', d: 1, why: 'He was visiting the capital of Bosnia, which Austria-Hungary had annexed in 1908. A wrong turn stopped his car right in front of a Bosnian Serb with a gun.' },
+    { q: 'What do historians call Germany’s promise of support to Austria-Hungary in early July 1914?', a: 'blank check; the blank check; blank cheque', p: 'ww1', why: 'Whoever holds one can fill in any amount. The Kaiser handed his over at lunch and then left on a cruise to Norway.' },
+    { q: 'The invasion of which neutral country brought Britain into the war?', a: 'Belgium', p: 'ww1', why: 'Britain had promised in an old treaty to protect it. By the British ambassador’s account, the German chancellor complained of a war “just for a scrap of paper.”' },
     { q: 'Which historian argued in 1961 that Germany had risked war to become a world power?', a: 'Fritz Fischer; Fischer', p: 'ww1', d: 4, why: 'His book was *Griff nach der Weltmacht*, published in English as *Germany’s Aims in the First World War*.' },
-    { q: 'Why did Germany’s war plan make it hurry once Russia mobilized?', a: 'It had to beat France before Russia was ready', o: ['Its army could be fed for only a month', 'It had to reach Moscow before the snow', 'Its alliance with Austria was about to end'], p: 'ww1', d: 3 }
+    { q: 'Why did Germany’s war plan make it hurry once Russia mobilized?', a: 'It had to beat France before Russia was ready', o: ['Its army could be fed for only a month', 'It had to reach Moscow before the snow', 'Its alliance with Austria was about to end'], p: 'ww1', d: 3, why: 'Russia, vast and short of railroads, was expected to need about six weeks. So its call to arms in the east sent the German army west.' }
   ],
   deeper: [{ title: 'The Sleepwalkers', by: 'Christopher Clark', note: 'The whole crisis, capital by capital.' }, { title: 'The Guns of August', by: 'Barbara Tuchman', note: 'The first month, told like a novel.' }]
 });
@@ -400,11 +400,11 @@ PM.addLesson({
     { who: 'A question your students will ask', text: '“Could it happen here?” Do not answer too quickly in either direction. Ask them what the warning signs were, in order. Then ask which institutions failed in Germany, one by one: the press, the courts, the parties, the police. It turns a frightening question into a useful one.' }
   ],
   cards: [
-    { q: 'What percentage of the vote did the Nazis win in 1928?', a: 'About 3 percent', o: ['About 15 percent', 'About 30 percent', 'About 50 percent'], p: 'interwar' },
-    { q: 'What was the law of March 1933 that let Hitler’s cabinet make laws without parliament?', a: 'Enabling Act; the Enabling Act', p: 'interwar' },
+    { q: 'What percentage of the vote did the Nazis win in 1928?', a: 'About 3 percent', o: ['About 15 percent', 'About 30 percent', 'About 50 percent'], p: 'interwar', why: 'They came in ninth. Four years and a depression later, with about one worker in three out of a job, they won 37 percent.' },
+    { q: 'What was the law of March 1933 that let Hitler’s cabinet make laws without parliament?', a: 'Enabling Act; the Enabling Act; Enabling Law; Ermächtigungsgesetz', p: 'interwar', why: 'The decree after the Reichstag fire had suspended the citizens’ rights. Now parliament voted away its own, with armed stormtroopers lining the hall.' },
     { q: 'Which article of the Weimar constitution allowed the president to rule by decree?', a: '48; article 48', p: 'interwar', d: 4, why: 'It was meant for emergencies and used more than a hundred times in the first years of the republic alone.' },
-    { q: 'Which party alone voted against the Enabling Act?', a: 'Social Democrats; Social Democratic Party; SPD; the Social Democrats', p: 'interwar', d: 3 },
-    { q: 'Which laws of 1935 took away German Jews’ citizenship?', a: 'Nuremberg Laws; the Nuremberg Laws; Nuremberg Race Laws', p: 'holocaust' }
+    { q: 'Which party alone voted against the Enabling Act?', a: 'Social Democrats; Social Democratic Party; SPD; the Social Democrats; German Social Democrats', p: 'interwar', d: 3, why: '“Freedom and life can be taken from us, but not our honor,” their leader, Otto Wels, said amid jeers. The Communists had been arrested or were in hiding.' },
+    { q: 'Which laws of 1935 took away German Jews’ citizenship?', a: 'Nuremberg Laws; the Nuremberg Laws; Nuremberg Race Laws; Reich Citizenship Law; Nuremberg Racial Laws', p: 'holocaust', why: 'They were announced at the Nazi party’s rally in that city. Ten years later, leading Nazis stood trial there.' }
   ],
   deeper: [{ title: 'The Coming of the Third Reich', by: 'Richard J. Evans', note: 'The first of three volumes, clear and complete.' }, { title: 'Ordinary Men', by: 'Christopher Browning', note: 'Short, sober and hard to forget.' }]
 });
@@ -429,11 +429,11 @@ PM.addLesson({
     { who: 'A question worth asking an economist', text: 'What do refugees do for the places that take them in? Prashant Bharadwaj and Rinchan Mirza found that Indian districts which received more displaced people in 1947 were quicker to take up new kinds of wheat and rice twenty years later. The newcomers were better educated on average. Ask what that does and does not prove.', src: { label: 'Bharadwaj and Mirza (2019), Explorations in Economic History', url: 'https://doi.org/10.1016/j.eeh.2019.05.001' } }
   ],
   cards: [
-    { q: 'Which lawyer drew the border between India and Pakistan in 1947?', a: 'Cyril Radcliffe; Radcliffe; Sir Cyril Radcliffe', p: 'decolonization' },
-    { q: 'Which two provinces did he divide?', a: 'Punjab and Bengal', o: ['Punjab and Kashmir', 'Bengal and Assam', 'Sindh and Gujarat'], p: 'decolonization', d: 3 },
-    { q: 'What is East Pakistan called today?', a: 'Bangladesh', p: 'decolonization', d: 1 },
-    { q: 'Along which parallel was Korea divided in 1945?', a: '38; 38th; 38th parallel', p: 'coldwar' },
-    { q: 'About how many people crossed the new borders of India and Pakistan?', a: '14 million', o: ['1 million', '4 million', '50 million'], p: 'decolonization' }
+    { q: 'Which lawyer drew the border between India and Pakistan in 1947?', a: 'Cyril Radcliffe; Radcliffe; Sir Cyril Radcliffe', p: 'decolonization', why: 'He had never been to India, and that was the point: nobody could accuse him of taking sides. He burned his papers and never went back.' },
+    { q: 'Which two provinces did he divide?', a: 'Punjab and Bengal', o: ['Punjab and Kashmir', 'Bengal and Assam', 'Sindh and Gujarat'], p: 'decolonization', d: 3, why: 'Punjab in the west and Bengal in the east were each only a little over half Muslim, so both were cut. Kashmir was divided later, by war.' },
+    { q: 'What is East Pakistan called today?', a: 'Bangladesh', p: 'decolonization', d: 1, why: 'Bangla is the language, and *desh* means country. In 1952 students in Dhaka were shot for demanding a place for that language beside Urdu.' },
+    { q: 'Along which parallel was Korea divided in 1945?', a: '38; 38th; 38th parallel', p: 'coldwar', why: 'Two American officers picked it in about half an hour from a *National Geographic* map, because it kept Seoul, at 37.6 degrees, on the American side.' },
+    { q: 'About how many people crossed the new borders of India and Pakistan?', a: '14 million', o: ['1 million', '4 million', '50 million'], p: 'decolonization', why: 'Most estimates lie between 12 and 18 million. Many people locked the door, gave a neighbor the key and expected to be back in a few weeks.' }
   ],
   deeper: [{ title: 'Midnight’s Furies', by: 'Nisid Hajari', note: 'The months before and after, told as a tragedy of personalities.' }, { title: 'The Other Side of Silence', by: 'Urvashi Butalia', note: 'The memories, especially of women, that the official story left out.' }]
 });
