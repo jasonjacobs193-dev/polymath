@@ -26,12 +26,16 @@
   PM.CLAIMS = [[0, 'New to me', 'Unexplored', -0.85], [1, 'Heard of it', 'Heard of', -0.5], [1.5, 'Know some of it', 'Know some of it', -0.33], [2, 'Could explain it', 'Claimed, not proven', -0.16]];
   PM.claim = r => PM.CLAIMS.find(c => c[0] === r) || PM.CLAIMS[0];
   PM.LEVEL_NOTES = ['Nothing proven yet', 'You know it when you see it', 'You can bring it to mind unprompted', 'You can say how and why', 'You can use it on a problem you have not seen', 'You have proven it at depth, at least a month apart'];
-  PM.level = h => h >= 4.3 ? 5 : h >= 3.4 ? 4 : h >= 2.5 ? 3 : h >= 1.5 ? 2 : h >= 0.4 ? 1 : 0;
+  PM.STEPS = [0.4, 1.5, 2.5, 3.4, 4.3];                          // where each level begins
+  PM.level = h => PM.STEPS.filter(x => h >= x).length;
+  PM.rise = h => 0.06 + 0.94 * Math.pow(h / 5, 0.95);              // from a height of 0 to 5 to a height on the map, where the sea ends at 0
 
   PM.blankState = () => ({ gone: {},
     topics: {}, items: {}, lessons: {}, scan: {}, foils: {}, skills: {}, assessed: {}, days: {}, minutes: {}, asides: {}, clues: {}, flags: {}, settings: {},
     custom: {}, cards: {}, meant: {}, notes: [], said: [], mains: [], sureness: [[0, 0], [0, 0], [0, 0]], answers: 0, first: 0, last: 0
   });
+  /* The recall cards of a finished lesson. One that was added to the lesson since then comes along. It has not been read yet (late), so until it is asked, nothing of it can have been kept or forgotten. */
+  const later = ev => { const pool = ev.pool || [], L = pool.length && PM.lesson && PM.lesson[ev.l]; return L ? pool.concat((L.cards || []).map((c, i) => ({ q: `c:${ev.l}.${i}`, p: [c.p || L.topics[0]], late: 1 })).filter(c => !pool.some(x => x.q === c.q))) : pool; };
   const topicState = (st, id) => st.topics[id] || (st.topics[id] = { h: 0, first: 0, last: 0, right: 0, wrong: 0, items: {}, inferred: 0 });
 
   /* Turn one answer into evidence about a topic. `seen` is how long the memory of this very question lasts, if it was asked before:
@@ -70,7 +74,7 @@
           if (!old && ev.m === 'a' && grade > 1) mem = { S: grade === 3 ? 45 : 14, D: grade === 3 ? 3 : 5 };  // already known from before the app
           else if (!old && ev.m === 'd' && grade > 1) mem = { S: grade === 3 ? 45 : 14, D: grade === 3 ? 3 : 5 };
           else if (!old && kind === 'x' && grade > 1) mem = { S: 16, D: 5 };                                     // a whole topic explained: come back in a month
-          else mem = next(old && !old.n && grade === 1 ? null /* missed the first time it was asked: nothing to forget yet */ : old, grade, old ? day - old.last : 0);
+          else mem = next(old && !old.n && grade === 1 ? null /* missed the first time it was asked: nothing to forget yet */ : old, grade, !old ? 0 : old.late ? 1 : day - old.last);
           /* A card that was hard at first and has been right three times in a row since is not that hard any more. */
           if (run > 2 && mem.D > 5) mem.D = Math.max(5, mem.D - 0.7);
           const wrongAssess = !old && ev.m === 'a' && grade === 1;
@@ -86,7 +90,7 @@
       }
       case 'scan': active = true; if (ev.f) st.foils[ev.p] = ev.r; else st.scan[ev.p] = ev.r; break;
       case 'step': active = true; { const L = st.lessons[ev.l] = st.lessons[ev.l] || { at: 0, done: 0 }; L.at = ev.at || 0; } break;
-      case 'done': active = true; { const L = st.lessons[ev.l] = st.lessons[ev.l] || { at: 0, done: 0 }; L.done = day; L.at = 0; L.t = ev.t; if (ev.s) st.mains.push([ev.s, day]); for (const c of ev.pool || []) if (!st.items[c.q]) { st.items[c.q] = { S: 1.5, D: 5, last: day, due: day + 1 + (PM.hash(c.q) % 2), n: 0, slips: 0, ok: true, c: 1, p: c.p || [] }; } } break;
+      case 'done': active = true; { const L = st.lessons[ev.l] = st.lessons[ev.l] || { at: 0, done: 0 }; L.done = day; L.at = 0; L.t = ev.t; if (ev.s) st.mains.push([ev.s, day]); for (const c of later(ev)) if (!st.items[c.q]) { st.items[c.q] = { S: 1.5, D: 5, last: day, due: day + 1 + (PM.hash(c.q) % 2), n: 0, slips: 0, ok: true, c: 1, p: c.p || [], ...(c.late ? { late: 1 } : {}) }; } } break;
       case 'skill': { const k = st.skills[ev.s] = st.skills[ev.s] || { p: null, right: 0, wrong: 0, passed: 0 }; k.t = ev.t; if (ev.pass) { k.passed = day; k.p = Math.max(k.p || 0, 0.9); } else k.tried = day; st.mains.push(['maths', day]); } break;
       case 'adone': { const old = st.assessed[ev.a]; st.assessed[ev.a] = { day, t: ev.t, right: ev.right, of: ev.of, all: (old ? old.all : []).concat([[day, ev.score == null ? ev.right / Math.max(1, ev.of) : ev.score]]) }; }
         /* A skill passed long ago that a new assessment finds missing is taught again. */
@@ -154,7 +158,7 @@
   };
   /* Elevation for the map: below 0 is sea, above 0 is land. */
   PM.elevation = (st, id, day, trust) => {
-    const h = PM.height(st, id, day); if (h >= 0.4) return 0.06 + 0.94 * Math.pow(h / 5, 0.95);
+    const h = PM.height(st, id, day); if (h >= PM.STEPS[0]) return PM.rise(h);
     const c = st.scan[id]; if (c === 2 || c === 1.5) { const sure = -0.34 + 0.24 * (trust == null ? PM.claimTrust(st) : trust); return c === 2 ? sure : (sure - 0.5) / 2; } if (c === 1) return -0.5;
     if (h > 0 || st.lessons && Object.keys((st.topics[id] || { items: {} }).items).length) return -0.12;
     return -0.8;

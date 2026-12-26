@@ -17,7 +17,7 @@
   const SHAPE = {
     ans: { p: may(each(id)), q: may(id), d: may(num), c: may(x => x === 0 || x === 1 || x === 2) }, scan: { p: id, r: num }, step: { l: id, at: may(num) }, done: { l: id, s: may(id), pool: may(each(c => !!c && id(c.q) && may(each(id))(c.p))) }, skill: { s: id },
     adone: { a: id, right: num, of: num, score: may(num), skills: may(table), raise: may(table) }, aside: { a: id }, clue: { a: id }, time: { min: x => num(x) && x >= 0 }, set: { key: id }, flag: { q: id, note: may(str), where: may(str), text: may(str) }, unflag: { q: id },
-    topic: { id, name: str, blurb: may(str), cluster: id, x: num, y: num }, untopic: { id }, card: { id, topic: id, q: str, a: str }, uncard: { id }, note: { topic: id, text: str, source: may(str) }, unnote: { id }, said: { topic: id, q: str, text: str, old: may(id) }, unsaid: { id }, clock: { ids: each(str), by: num, n: may(num) }, undo: { id }, same: { a: id, q: may(id), text: may(str) }
+    topic: { id, name: str, blurb: may(str), cluster: id, x: num, y: num }, untopic: { id }, card: { id, topic: id, q: str, a: str }, uncard: { id }, note: { topic: id, text: str, source: may(str) }, unnote: { id }, said: { topic: id, q: str, text: str, old: may(id) }, unsaid: { id }, clock: { ids: each(str), by: num, n: may(num) }, undo: { id }, same: { a: id, q: may(id), text: may(str) }, noted: { ids: each(id) }
   };
   const RULES = Object.fromEntries(Object.entries(SHAPE).map(([k, s]) => [k, Object.entries(s)])), whole = e => !!e && typeof e === 'object' && id(e.i) && id(e.k) && num(e.t) && e.t > 0 && e.t < 8.64e15 /* the last date there is */, sense = e => (RULES[e.k] || []).every(([f, ok]) => ok(e[f]));
   /* An entry as it was written. Where a clock was wrong, `t` has been put right, and `t0` remembers what it was. */
@@ -41,6 +41,8 @@
     S.off = undone(all); S.same = new Set(all.filter(e => e.k === 'same' && !S.off.has(e.i)).map(e => e.a)); const by = shifts(all);
     S.events = (by.size ? all.map(e => by.get(e.i) ? Object.assign({}, e, { t: e.t + by.get(e.i), t0: e.t }) : e) : all).sort(byTime); S.ids = new Set(S.events.map(e => e.i)); for (const i of S.ids) other.delete(i); S.other = other; S.state = S.at();
   };
+  /* Works out the state anew, once the added packs are there: what a lesson of a pack has brought depends on the pack. */
+  S.anew = () => { if (Object.keys(S.kv.packs || {}).length) S.load(every()); };
   /* The state as it stood at the end of a given day, or now. */
   S.at = day => { const st = PM.blankState(); for (const e of S.events) { if (day != null && PM.dayNumber(e.t) > day) break; S.use(st, e); } return st; };
   /* What is new in a list: the entries that count, and those that are only passed on. */
@@ -137,7 +139,7 @@
     const list = m.entry ? [m.entry] : m.many && db ? await stored() : [], n = S.absorb(list).length; if (n) later(n);
   };
 
-  const entry = (k, data) => { if (data && ('i' in data || 't' in data || 'k' in data)) throw new Error('An event may not bring its own i, t or k: ' + k); const t = PM.now(); return Object.assign({ i: t.toString(36) + '-' + (S.kv.device || 'x') + '-' + (seq++).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 5), t, k }, data); };
+  const entry = (k, data) => { if (data && ('i' in data || 't' in data || 'k' in data)) throw new Error('An event may not bring its own i, t or k: ' + k); const t = PM.now(); return Object.assign({ i: t.toString(36) + '-' + (S.kv.device || 'x') + '-' + (seq++).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 5), t, k }, data, PM.edition ? { w: PM.edition } : null /* see news.js */); };
   S.log = (k, data) => {
     const e = entry(k, data); if (e.t >= latest() && !TURNS.test(k)) { S.events.push(e); S.ids.add(e.i); PM.apply(S.state, e); } else S.load(every().concat(e));   // clock moved back: replay in order
     post({ entry: e }); S.saving = write('events', [e]); return e;

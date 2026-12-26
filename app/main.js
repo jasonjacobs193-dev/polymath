@@ -3,7 +3,7 @@
 (function () {
   const el = PM.el, $ = id => document.getElementById(id), { icon, button } = PM.ui, app = PM.app = { page: 'today', arg: null, trail: [], plan: null }; let atlas = null, live = null, leaving = null;
   const NAV = [['today', 'Today'], ['program', 'Program'], ['index', 'Index'], ['progress', 'Progress'], ['settings', 'Settings']], TABS = [['today', 'Today'], ['map', 'Map'], ['program', 'Program'], ['progress', 'Progress'], ['settings', 'Settings']];
-  const wide = () => innerWidth >= 700, busy = () => document.body.classList.contains('busy'), today = () => PM.dayNumber(PM.now()), sub = (page, arg) => page === 'topic' || page === 'add' || (page === 'program' && !!arg); PM.small = () => !wide(); PM.touch = () => matchMedia('(pointer: coarse)').matches;
+  const wide = () => innerWidth >= 700, busy = () => document.body.classList.contains('busy'), today = () => PM.dayNumber(PM.now()), sub = (page, arg) => page === 'topic' || page === 'add' || page === 'news' || (page === 'program' && !!arg); PM.small = () => !wide(); PM.touch = () => matchMedia('(pointer: coarse)').matches;
 
   app.theme = () => { const t = PM.store.setting('theme', 'auto'), dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; if (atlas) atlas.theme(dark ? 'dark' : 'light'); if ($('key')) key(); tint(); };
   app.refresh = rise => { if (atlas) atlas.set(PM.store.state, today(), rise ? { rise } : null); };
@@ -142,7 +142,7 @@
   };
 
   /* ---------- what floats on the map ---------- */
-  const key = () => { const t = document.documentElement.dataset.theme, rows = [[1, 'Teach'], [0.72, 'Apply'], [0.5, 'Explain'], [0.3, 'Recall'], [0.12, 'Recognize']].concat(PM.CLAIMS.map(c => [c[3], c[2]]).reverse()), old = $('key').querySelector('details'); $('key').replaceChildren(el('details', { open: old ? old.open : wide() && innerHeight > 560 }, el('summary', {}, 'Key'), el('ul', {}, rows.map(([h, l]) => el('li', {}, el('span', { class: 'chip', style: `background:rgb(${PM.rampColor(h, t).join(',')})` }), l))))); };
+  const key = () => { const t = document.documentElement.dataset.theme, water = h => `rgb(${PM.rampColor(h, t).join(',')})`, land = [5, 4, 3, 2, 1].map(l => [PM.levelColor(l, t), PM.LEVELS[l]]), sea = PM.CLAIMS.map(c => [water(c[3]), c[2]]).reverse(), part = (name, rows) => [el('p', {}, name), el('ul', {}, rows.map(([c, l]) => el('li', {}, el('span', { class: 'chip', style: `background:${c}` }), l)))], old = $('key').querySelector('details'); $('key').replaceChildren(el('details', { open: old ? old.open : wide() && innerHeight > 560 }, el('summary', {}, 'Key'), part('Land: what you have shown', land), part('Water: what you said', sea))); };
   const search = () => {
     const box = $('search'), list = el('ul', { class: 'found', hidden: true }), input = el('input', { type: 'search', placeholder: 'Find a topic', 'aria-label': 'Find a topic on the map', autocomplete: 'off', enterkeyhint: 'search', oninput: () => {
       const k = input.value.trim(), hits = k ? PM.find(k, PM.store.state).slice(0, 7) : [], go = f => () => { input.value = ''; list.hidden = true; input.blur(); f(); }; list.hidden = !k;
@@ -153,7 +153,7 @@
   const tabs = () => $('tabs').append(...TABS.map(([k, l]) => el('button', { type: 'button', 'data-page': k, onclick: () => { if (k !== app.page) return app.open(k); if (k === 'map' && app.arg) return app.back(); if (k === 'map') atlas.reset(600); else window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }, icon(k), el('span', {}, l))));
 
   const boot = async () => {
-    await PM.store.open(); if (PM.store.shut) { app.theme(); $('panel').replaceChildren(el('div', { class: 'scroller' }, closed())); return; } PM.loadPacks(); PM.store.cloud.wake(); PM.settleDrafts(); app.theme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', app.theme);
+    await PM.store.open(); if (PM.store.shut) { app.theme(); $('panel').replaceChildren(el('div', { class: 'scroller' }, closed())); return; } PM.loadPacks(); PM.store.anew(); PM.store.cloud.wake(); PM.settleDrafts(); app.theme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', app.theme);
     try { await Promise.race([Promise.all(['600 20px Besley', '500 14px Franklin', 'italic 500 14px Franklin', '20px STIX'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* system fonts will do */ }
     /* how much of the map something else covers: [left, bottom, top, right] */
     const inset = () => { const p = $('panel'); if (wide()) { const low = innerHeight < 500; return [p.getBoundingClientRect().right + 8, 0, low ? $('search').getBoundingClientRect().bottom : 0, low ? innerWidth - $('tools').getBoundingClientRect().left : 0]; } const h = $('land').clientHeight; return app.page === 'map' ? [0, !app.arg || p.hidden ? 0 : Math.max(0, h - p.getBoundingClientRect().top), $('search').getBoundingClientRect().bottom + 6, 0] : [0, h - view() + 16, 4, 0]; };

@@ -1,18 +1,18 @@
 /* The knowledge map. Topics are fixed points; proven knowledge raises the ground around them.
    Below sea level: things you have not met, have heard of, or only claim to know. Above: things you have shown. */
 (function () {
-  const W = 1600, H = 1000, NAMED = 0.95 /* from here on topics have their names */, LAND = [128, 1560], MID = (LAND[0] + LAND[1]) / 2, CELL = 4, GW = W / CELL + 41, GH = H / CELL + 41, PAD = 20 * CELL, SPREAD = 17;
+  const W = 1600, H = 1000, NAMED = 0.95 /* from here on topics have their names */, LAND = [128, 1560], MID = (LAND[0] + LAND[1]) / 2, CELL = 4, GW = W / CELL + 41, GH = H / CELL + 41, PAD = 20 * CELL, SPREAD = 17, NEAR = 10;
   PM.MAP = { W, H };
 
-  /* Colors run from the deep sea to the snow line, like a classroom relief map. */
-  PM.RAMP = {
-    light: [[-1, '#2a7396'], [-0.75, '#3380a1'], [-0.52, '#5aa3bb'], [-0.36, '#8cc6cf'], [-0.16, '#bfe3dd'], [-0.001, '#d9f0e6'], [0.001, '#67a06a'], [0.18, '#8fb96c'], [0.36, '#c5cd79'], [0.52, '#ecd78d'], [0.68, '#e2b473'], [0.84, '#bd8457'], [0.94, '#d9bfa4'], [1, '#fffdf8']],
-    dark: [[-1, '#0c2b3d'], [-0.75, '#103549'], [-0.52, '#194d63'], [-0.36, '#246a7c'], [-0.16, '#35868f'], [-0.001, '#489c9c'], [0.001, '#3d7550'], [0.18, '#5c8f57'], [0.36, '#92a05c'], [0.52, '#bfab64'], [0.68, '#b68a50'], [0.84, '#8f5f3c'], [0.94, '#b39a80'], [1, '#f4ecdf']]
-  };
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  /* The sea grows lighter toward the shore. On land every level has one color, and the higher the lighter, so that the order can be seen by eyes that confuse red and green, too:
+     any two of the five are at least 9 apart in OKLab (times 100) for normal eyes and for both kinds of red-green blindness, and at least 7 for the rare kind that confuses blue and green. */
+  const SEA = { light: [[-1, '#2a7396'], [-0.75, '#3380a1'], [-0.52, '#5aa3bb'], [-0.36, '#8cc6cf'], [-0.16, '#bfe3dd'], [-0.001, '#d9f0e6']], dark: [[-1, '#0c2b3d'], [-0.75, '#103549'], [-0.52, '#194d63'], [-0.36, '#246a7c'], [-0.16, '#35868f'], [-0.001, '#489c9c']] };
+  PM.LAND = { light: ['#3f8263', '#86b163', '#e6c86c', '#f5dcc6', '#ffffff'], dark: ['#2b6650', '#588a55', '#b7a257', '#dcc4a4', '#fcf6ec'] };
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''), blend = (a, b, t) => hex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t));
+  PM.EDGES = PM.STEPS.map(PM.rise).concat(1); PM.RAMP = {}; for (const k in SEA) { const L = PM.LAND[k], at = PM.EDGES; PM.RAMP[k] = SEA[k].concat(L.flatMap((c, i) => [[i ? at[i] + 0.008 : 0.001, i ? blend(c, L[i - 1], 0.12) : c], [i < 4 ? at[i + 1] - 0.008 : 1, i < 4 ? blend(c, L[i + 1], 0.12) : c]])); }
   PM.rampColor = (h, theme) => { const R = PM.RAMP[theme || 'light']; h = Math.max(-1, Math.min(1, h)); let i = 1; while (i < R.length - 1 && R[i][0] < h) i++; const [a, ca] = R[i - 1], [b, cb] = R[i], t = (h - a) / (b - a || 1), x = rgb(ca), y = rgb(cb); return x.map((v, k) => Math.round(v + (y[k] - v) * t)); };
   const css = c => `rgb(${c.join(',')})`;
-  PM.levelColor = (l, theme) => css(PM.rampColor([-0.8, 0.12, 0.3, 0.5, 0.72, 1][l], theme));
+  PM.levelColor = (l, theme) => l ? PM.LAND[theme || 'light'][l - 1] : css(PM.rampColor(-0.8, theme));
 
   /* Where a topic sits: built-in layout, or the place saved with a topic you added. */
   PM.spot = (id, st) => PM.layout[id] || (st.custom[id] ? [st.custom[id].x, st.custom[id].y] : null);
@@ -23,16 +23,16 @@
     return best.map(Math.round);
   };
 
-  /* Smooth height of the ground on a coarse grid. Detail is added when drawing. */
+  /* Smooth height of the ground on a coarse grid. Detail is added when drawing. `tint` is the height that decides the color. There every topic stands in the middle of its level and counts mostly for its own place, so that a low neighbor does not change its color. */
   PM.ground = (st, day) => {
-    const g = new Float32Array(GW * GH), wsum = new Float32Array(GW * GH), trust = PM.claimTrust(st), k = 1 / (2 * SPREAD * SPREAD), R = Math.ceil(SPREAD * 3.6 / CELL);
+    const g = new Float32Array(GW * GH), wsum = new Float32Array(GW * GH), tint = g.tint = new Float32Array(GW * GH), tsum = new Float32Array(GW * GH), trust = PM.claimTrust(st), k = 1 / (2 * SPREAD * SPREAD), kt = 1 / (2 * NEAR * NEAR), R = Math.ceil(SPREAD * 3.6 / CELL);
     for (const t of PM.allTopics(st)) {
-      const p = PM.spot(t.id, st); if (!p) continue; const e = PM.elevation(st, t.id, day, trust), cx = (p[0] + PAD) / CELL, cy = (p[1] + PAD) / CELL;
+      const p = PM.spot(t.id, st); if (!p) continue; const e = PM.elevation(st, t.id, day, trust), l = e > 0 ? PM.level(PM.height(st, t.id, day)) : 0, c = l ? (PM.EDGES[l - 1] + PM.EDGES[l]) / 2 : e, cx = (p[0] + PAD) / CELL, cy = (p[1] + PAD) / CELL;
       for (let j = Math.max(0, Math.floor(cy - R)); j <= Math.min(GH - 1, cy + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(GW - 1, cx + R); i++) {
-        const dx = (i - cx) * CELL, dy = (j - cy) * CELL, w = Math.exp(-(dx * dx + dy * dy) * k); g[j * GW + i] += w * e; wsum[j * GW + i] += w;
+        const dx = (i - cx) * CELL, dy = (j - cy) * CELL, r2 = dx * dx + dy * dy, w = Math.exp(-r2 * k), v = Math.exp(-r2 * kt) + 1e-9, at = j * GW + i; g[at] += w * e; wsum[at] += w; tint[at] += v * c; tsum[at] += v;
       }
     }
-    for (let i = 0; i < g.length; i++) { const w = wsum[i], cover = 1 - Math.exp(-w * 4.5); g[i] = w > 1e-6 ? (g[i] / w) * cover - 0.98 * (1 - cover) : -0.98; }
+    for (let i = 0; i < g.length; i++) { const w = wsum[i], cover = 1 - Math.exp(-w * 4.5); g[i] = w > 1e-6 ? (g[i] / w) * cover - 0.98 * (1 - cover) : -0.98; tint[i] = tsum[i] ? tint[i] / tsum[i] : -0.98; }
     return g;
   };
 
@@ -50,12 +50,13 @@
   float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
   float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p=p*2.03+vec2(7.1,3.7); a*=.5; } return s; }
   vec4 cub(float v){ vec4 n=vec4(1.,2.,3.,4.)-v, s=n*n*n; float x=s.x, y=s.y-4.*s.x, z=s.z-4.*s.y+6.*s.x; return vec4(x,y,z,6.-x-y-z)/6.; }
-  float smoothAt(sampler2D t, vec2 c){ c-=.5; vec2 f=fract(c); c-=f; vec4 x=cub(f.x), y=cub(f.y); vec4 q=vec4(c.x-.5,c.x+1.5,c.y-.5,c.y+1.5); vec4 s=vec4(x.x+x.y,x.z+x.w,y.x+y.y,y.z+y.w); vec4 o=q+vec4(x.y,x.w,y.y,y.w)/s; o/=grid.xxyy;
-    float sx=s.x/(s.x+s.y), sy=s.z/(s.z+s.w); return mix(mix(texture(t,o.yw).r,texture(t,o.xw).r,sx), mix(texture(t,o.yz).r,texture(t,o.xz).r,sx), sy); }
+  vec2 smoothAt(sampler2D t, vec2 c){ c-=.5; vec2 f=fract(c); c-=f; vec4 x=cub(f.x), y=cub(f.y); vec4 q=vec4(c.x-.5,c.x+1.5,c.y-.5,c.y+1.5); vec4 s=vec4(x.x+x.y,x.z+x.w,y.x+y.y,y.z+y.w); vec4 o=q+vec4(x.y,x.w,y.y,y.w)/s; o/=grid.xxyy;
+    float sx=s.x/(s.x+s.y), sy=s.z/(s.z+s.w); return mix(mix(texture(t,o.yw).rg,texture(t,o.xw).rg,sx), mix(texture(t,o.yz).rg,texture(t,o.xz).rg,sx), sy); }      // x: the ground, y: the height that decides the color
   float fbm3(vec2 p){ return .54*noise(p)+.29*noise(p*2.03+vec2(7.1,3.7))+.17*noise(p*4.1+vec2(1.3,9.2)); }
+  float level(vec2 w){ vec2 q = w + 9.*(vec2(fbm3(w/34.), fbm3(w/34.+31.7))-.5), c=(q+pad)/cell+.5; return mix(smoothAt(A,c).y, smoothAt(B,c).y, mixAB); }
   vec2 ground(vec2 w){                                     // x: the shape of the land, y: the same with fine relief for shading
     vec2 q = w + 26.*(vec2(fbm3(w/62.), fbm3(w/62.+31.7))-.5) + 8.*(vec2(fbm3(w/17.+5.), fbm3(w/17.+51.))-.5), c=(q+pad)/cell+.5;
-    float h = mix(smoothAt(A,c), smoothAt(B,c), mixAB);
+    float h = mix(smoothAt(A,c).x, smoothAt(B,c).x, mixAB);
     h += (fbm3(w/26.+9.)-.5)*.24*smoothstep(-.8,-.05,h);
     float r = 1.-abs(2.*fbm3(w/30.+3.)-1.); h += (r*r-.62)*.20*smoothstep(.2,.85,h);
     float up = smoothstep(.02,.6,h); return vec2(h, h + ((1.-abs(2.*fbm(w/13.+17.)-.97))-.75)*.15*up); }
@@ -64,10 +65,10 @@
     vec2 px = vec2(gl_FragCoord.x, res.y-gl_FragCoord.y), w = origin + back(px)*unit; float e = max(1.1, unit*1.2);
     vec2 g = ground(w); float h = g.x, gx = (ground(w+back(vec2(e,0.))).y-g.y)/e, gy = (ground(w+back(vec2(0.,e))).y-g.y)/e;
     float land = step(0., h), aa = max(fwidth(h), 1e-4);
-    float hh = clamp(h,-1.,1.), band = h>0. ? (floor(hh/.115)+.5)*.115 : (floor(hh/.13)+.5)*.13;
-    vec3 c = texture(R, vec2((clamp(mix(hh,band,h>0.?.5:.5), h>0.?.004:-1., h>0.?1.:-.004)+1.)*.5, .5)).rgb;
+    float hh = clamp(h,-1.,1.), tint = h>0. ? clamp(level(w),.004,1.) : min(mix(hh,(floor(hh/.13)+.5)*.13,.5),-.004);
+    vec3 c = texture(R, vec2((tint+1.)*.5, .5)).rgb;
     vec3 n = normalize(vec3(-gx, -gy, .040)), L = normalize(vec3(-.62,-.66,.78)); float s = dot(n,L)/L.z;
-    c *= mix(1., clamp(s,.55,1.28), h>0. ? .60 : .10);
+    c *= mix(1.02, clamp(s,.55,1.28), h>0. ? .54 : .10);
     float f = h/.115, line = 1.-smoothstep(0.,1.25,abs(fract(f-.5)-.5)/max(fwidth(f),1e-4)); c = mix(c, c*vec3(.62,.52,.44), land*line*.34*smoothstep(.05,.12,h)*(1.-smoothstep(.55,1.1,fwidth(f))));
     float k=0.; for(int i=1;i<5;i++){ float at=-.028*float(i)*(1.+.25*float(i)); k=max(k,(1.-smoothstep(0.,1.1,abs(h-at)/aa))*(.62-.13*float(i))); }
     c = mix(c, night>.5?vec3(.75,.92,.92):vec3(.10,.36,.45), (1.-land)*k*(1.-smoothstep(.03,.075,aa))*.55);
@@ -95,13 +96,13 @@
       base.addEventListener('webglcontextlost', e => { e.preventDefault(); });
       base.addEventListener('webglcontextrestored', () => { if (o.onlost) o.onlost(); });
     }
-    const upload = (slot, g) => { if (!gl) return; gl.activeTexture(gl.TEXTURE0 + slot); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, GW, GH, 0, gl.RED, gl.FLOAT, g); };
+    const upload = (slot, g) => { if (!gl) return; gl.activeTexture(gl.TEXTURE0 + slot); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); const two = new Float32Array(GW * GH * 2); for (let i = 0; i < g.length; i++) { two[2 * i] = g[i]; two[2 * i + 1] = g.tint[i]; } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, GW, GH, 0, gl.RG, gl.FLOAT, two); };
     const ramp = () => { if (!gl) return; const d = new Uint8Array(1024 * 4); for (let i = 0; i < 1024; i++) { const c = PM.rampColor(i / 1023 * 2 - 1, theme); d.set([...c, 255], i * 4); } gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.uniform1f(U.night, theme === 'dark' ? 1 : 0); };
 
     const soft = () => {                                             // no WebGL: a simpler picture of the same ground
       const c = base.getContext('2d'); if (!c) return; const w = Math.max(1, Math.round(cw / 2)), h = Math.max(1, Math.round(ch / 2)); base.width = w; base.height = h; const im = c.createImageData(w, h), [ox, oy] = toMap(0, 0), [ax, ay] = spin(2 / A.z, 0, -A.r), [bx, by] = spin(0, 2 / A.z, -A.r), [lx, ly] = spin(-1.5, -1.5, -A.r);
-      const at = (x, y) => { const a = Math.max(0, Math.min(GW - 2, (x + PAD) / CELL)), b = Math.max(0, Math.min(GH - 2, (y + PAD) / CELL)), i = Math.floor(a), j = Math.floor(b), s = a - i, t = b - j, g = k => (groundA[k] * (1 - mix) + groundB[k] * mix), k = j * GW + i; const v = (g(k) * (1 - s) + g(k + 1) * s) * (1 - t) + (g(k + GW) * (1 - s) + g(k + GW + 1) * s) * t; return v + (fbm(x / 21, y / 21) - 0.47) * 0.2 * Math.min(1, Math.max(0, (v + 0.75) / 0.7)); };
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = ox + i * ax + j * bx, y = oy + i * ay + j * by, v = at(x, y), s = v > 0 ? 1 + (at(x + lx, y + ly) - v) * -2.2 : 1, p = PM.rampColor(v, theme), k = (j * w + i) * 4; im.data[k] = p[0] * s; im.data[k + 1] = p[1] * s; im.data[k + 2] = p[2] * s; im.data[k + 3] = 255; }
+      const at = (x, y, flat) => { const a = Math.max(0, Math.min(GW - 2, (x + PAD) / CELL)), b = Math.max(0, Math.min(GH - 2, (y + PAD) / CELL)), i = Math.floor(a), j = Math.floor(b), s = a - i, t = b - j, [from, to] = flat ? [groundA.tint, groundB.tint] : [groundA, groundB], g = k => (from[k] * (1 - mix) + to[k] * mix), k = j * GW + i; const v = (g(k) * (1 - s) + g(k + 1) * s) * (1 - t) + (g(k + GW) * (1 - s) + g(k + GW + 1) * s) * t; return flat ? v : v + (fbm(x / 21, y / 21) - 0.47) * 0.2 * Math.min(1, Math.max(0, (v + 0.75) / 0.7)); };
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = ox + i * ax + j * bx, y = oy + i * ay + j * by, v = at(x, y), s = v > 0 ? 1 + (at(x + lx, y + ly) - v) * -2.2 : 1, p = PM.rampColor(v > 0 ? Math.max(0.004, at(x, y, true)) : v, theme), k = (j * w + i) * 4; im.data[k] = p[0] * s; im.data[k + 1] = p[1] * s; im.data[k + 2] = p[2] * s; im.data[k + 3] = 255; }
       c.putImageData(im, 0, 0);
     };
 

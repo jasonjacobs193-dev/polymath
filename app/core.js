@@ -5,7 +5,7 @@ globalThis.PM = {
   subjects: [], subject: {}, topics: [], topic: {}, clusters: {},
   questions: [], question: {}, byTopic: {},
   lessons: [], lesson: {}, skills: [], skill: {}, asides: [], aside: {}, clues: [], clue: {},
-  placeSets: [], placeSet: {}, place: {}, names: {}, programs: {}, books: {}, layout: {}, foils: [], widgets: {}, world: null
+  placeSets: [], placeSet: {}, place: {}, names: {}, sounds: {}, programs: {}, books: {}, layout: {}, foils: [], widgets: {}, world: null
 };
 
 (function () {
@@ -52,6 +52,9 @@ globalThis.PM = {
   /* rows: "topic | other name; other name; …" (only for finding a topic, content/names.js) */
   PM.addNames = rows => { for (const l of lines(rows)) { const i = l.indexOf('|'); PM.names[l.slice(0, i).trim()] = l.slice(i + 1).split(';').map(x => x.trim()).filter(Boolean); } };
 
+  /* rows: "name | how to say it" (content/sounds.js), for places and their capitals */
+  PM.addSounds = rows => { for (const l of lines(rows)) { const i = l.indexOf('|'); PM.sounds[l.slice(0, i).trim()] = l.slice(i + 1).trim(); } };
+
   PM.addPlaces = set => {
     set.places = [];
     for (const l of lines(set.rows)) {
@@ -62,6 +65,14 @@ globalThis.PM = {
       set.places.push(key);
     }
     delete set.rows; put(PM.placeSets, PM.placeSet, set);
+  };
+  /* A place as it stands in a sentence: the Nile, the United States and the Gambia, but Peru and Hudson Bay. On the map, in lists and among the answers the name stands alone.
+     A set can bring its own words, say: { GA: 'the state of Georgia' }. */
+  const ARTICLE = /^United |Republic|Islands$|^(Netherlands|Philippines|Maldives|Comoros|Seychelles)$/;
+  PM.the = key => {
+    const P = PM.place[key]; if (!P) { const n = PM.placeName ? PM.placeName(key) : ''; return /Islands/.test(n) && !/^the /.test(n) ? 'the ' + n : n; }
+    const S = PM.placeSet[P.set], n = P.name, own = S.say && S.say[P.code]; if (own) return own; if (/^The /.test(n)) return 't' + n.slice(1);
+    return S.layer === 'states' || (S.layer === 'countries' ? !ARTICLE.test(n) : / Bay$/.test(n)) ? n : 'the ' + n;
   };
 
   /* ---------- randomness that can be replayed from a seed ---------- */
@@ -81,6 +92,8 @@ globalThis.PM = {
 
   /* ---------- days are the user's own calendar days, not UTC ---------- */
   PM.now = () => Date.now();
+  /* The version of this copy of the app, as tools/stamp.mjs has written it: “2027-01-04 0123456789ab.” Empty outside a page. */
+  PM.made = () => { const m = typeof document === 'object' && document.querySelector && document.querySelector('meta[name=version]'); return m && m.content || ''; };
   PM.dayNumber = t => { const d = new Date(t); return Math.floor((t - d.getTimezoneOffset() * 60000) / 86400000); };
   PM.weekStart = n => n - ((n + 3) % 7);                       // Monday (day 0, 1 Jan 1970, was a Thursday)
   PM.dayLabel = n => new Date(n * 86400000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -91,9 +104,23 @@ globalThis.PM = {
   PM.formulas = s => String(s == null ? '' : s).split(/(\$[^\s$](?:[^$]*[^\s$])?\$(?!\d))/);
   /* a formula that nobody can draw, because thousands of brackets stand inside each other, is shown as it was written */
   const formula = part => { try { return PM.tex(part.slice(1, -1)); } catch (e) { return PM.esc(part.slice(0, 200)); } };
-  PM.rich = s => PM.formulas(s).map((part, i) => i % 2
-    ? formula(part)
-    : PM.esc(part.replace(/(\p{L})'(?=\p{L})/gu, '$1’')).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')).join('');
+  /* A browser never breaks a formula, so a long one would run off a phone. It comes in pieces, each beginning with its equals sign, and a line may end between them. */
+  const pieces = part => {
+    if (part.length < 26) return [part]; const s = part.slice(1, -1), cut = []; let deep = 0;
+    for (let i = 0; i < s.length;) {
+      const w = s[i] === '\\' ? (/^\\([a-zA-Z]+|.)/.exec(s.slice(i)) || ['\\'])[0] : s[i];
+      if (w === '{' || w === '\\left' || w === '\\begin') deep++; else if (w === '}' || w === '\\right' || w === '\\end') deep--;
+      else if (!deep && /^(=|≈|\\approx|\\Rightarrow)$/.test(w) && i - (cut[cut.length - 1] || 0) > 4) cut.push(i);
+      i += w.length;
+    }
+    return deep || !cut.length ? [part] : [0, ...cut].map((a, k) => '$' + s.slice(a, cut[k]).trim() + '$');
+  };
+  const tied = (before, part, after) => before || after ? `<span class="bound">${PM.esc(before)}${formula(part)}${PM.esc(after)}</span>` : formula(part);
+  /* A comma, a full stop or a bracket that touches a formula stays on the same line with it. */
+  const BEFORE = /[(\[“‘]+$/, AFTER = /^[.,;:!?)\]”’%]+/, bound = parts => parts.map((x, i) => i % 2 ? [(BEFORE.exec(parts[i - 1]) || [''])[0], x, (AFTER.exec(parts[i + 1] || '') || [''])[0]] : (i ? x.replace(AFTER, '') : x).replace(i + 1 < parts.length ? BEFORE : /$^/, ''));
+  PM.rich = s => bound(PM.formulas(s)).map((part, i) => i % 2
+    ? pieces(part[1]).map((x, k, all) => tied(k ? '' : part[0], x, k === all.length - 1 ? part[2] : '')).join('<wbr>')
+    : PM.esc(part.replace(/(\p{L})'(?=\p{L})/gu, '$1’')).replace(/\((?=[^()]{3,30}\))(?=[^()]*\b[A-Z]{2,}\b)(?=[^()]*(?:[a-z]-[A-Z]|[A-Z]-[a-z]))[A-Za-z’ -]+\)[.,;:]?/g, '<span class="sound">$&</span>') /* how a name sounds, as in (oo-guh-REET) */.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')).join('');
   PM.plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
 
   /* ---------- typed words ---------- */

@@ -19,24 +19,26 @@
       const acc = c.a.split(';').map(x => x.trim()); return Object.assign(base, { kind: 'text', show: acc[0] }, also(acc, id));
     }
     if (kind === 'x') {
-      const T = PM.findTopic(key); if (!T) return null; const facts = (PM.byTopic[key] || []).map(q => PM.question[q].why).slice(0, 3);
+      const T = PM.findTopic(key); if (!T) return null; const facts = (PM.byTopic[key] || []).slice(0, 3).map(k => { const q = PM.question[k]; return [q.q, q.options[0], q.why]; });
       return { t: 'explain', id, whole: true, q: `${T.name}: explain it from memory.`, blurb: T.blurb, topics: [key], depth: 4, facts, points: ['What it is, in one sentence that a student could follow', 'How it works, or why it happened', 'One example with a name, a number or a date in it', 'Where it stops being true, or what is still argued about'] };
     }
     if (kind === 's') { const S = PM.skill[key]; if (!S) return null; const g = S.gen(PM.rng(seed)); return Object.assign({ t: 'q', id, kind: g.options ? 'mc' : 'maths', depth: S.depth, topics: [S.topic], from: S.name }, g.options ? mix(g, r) : g, { prompt: g.q, why: g.why || '' }); }
     if (kind === 'p') {
       const [k, what] = [key.slice(0, key.lastIndexOf(':')), key.slice(key.lastIndexOf(':') + 1)], P = PM.place[k]; if (!P) return null;
-      const set = PM.placeSet[P.set], base = { t: 'q', id, depth: 2, topics: [set.topic], place: k, set: set.id, why: P.hook };
+      const set = PM.placeSet[P.set], base = { t: 'q', id, depth: 2, topics: [set.topic], place: k, set: set.id, why: P.hook, say: (what === 'cap' ? [P.capital, P.name] : [P.name]).filter((n, i, a) => PM.sounds[n] && a.indexOf(n) === i).map(n => [n, PM.sounds[n]]) };
       if (what === 'cap') {
+        /* Where a country has several capitals or a disputed one, its set brings the question and the answers that count. */
+        const own = (set.ask || {})[P.code], ask = own ? own[0] : `What is the capital of ${PM.the(k)}?`, accept = own ? own.slice(1) : P.capitals;
         const typed = r.next() < 0.35 && (st().items[id] || {}).n > 1;
-        if (typed) return Object.assign(base, { kind: 'text', prompt: `What is the capital of ${P.name}?`, show: P.capital, map: true }, also(P.capitals, id));
+        if (typed) return Object.assign(base, { kind: 'text', prompt: ask, show: P.capital, map: true }, also(accept, id));
         const others = r.shuffle(set.places.filter(x => x !== k && PM.place[x].capital && !P.capitals.includes(PM.place[x].capital))).slice(0, 3).map(x => PM.place[x].capital), all = r.shuffle([P.capital, ...others]);
-        return Object.assign(base, { kind: 'mc', prompt: `What is the capital of ${P.name}?`, options: all, right: all.indexOf(P.capital), map: true });
+        return Object.assign(base, { kind: 'mc', prompt: ask, options: all, right: all.indexOf(P.capital), map: true });
       }
       if (what === 'name' || (what === 'find' && (st().items[id] || {}).n > 2 && r.next() < 0.4)) {
-        const others = r.shuffle(set.places.filter(x => x !== k)).slice(0, 3).map(x => PM.place[x].name), all = r.shuffle([P.name, ...others]);
-        return Object.assign(base, { kind: 'mc', prompt: 'Which place is highlighted?', options: all, right: all.indexOf(P.name), map: true, hide: true });
+        const all = r.shuffle([k, ...r.shuffle(set.places.filter(x => x !== k)).slice(0, 3)]);
+        return Object.assign(base, { kind: 'mc', prompt: 'Which place is highlighted?', options: all.map(x => PM.place[x].name), spoken: all.map(PM.the), right: all.indexOf(k), map: true, hide: true });
       }
-      return Object.assign(base, { kind: 'map', prompt: `Find ${P.name}` });
+      return Object.assign(base, { kind: 'map', prompt: `Find ${PM.the(k)}` });
     }
     if (kind === 'w') { const C = PM.clue[key]; return C ? Object.assign({ t: 'q', id, kind: 'text', prompt: C.clue, show: C.answers[0], why: C.how, depth: 3, topics: [C.topic], clue: true }, also(C.answers, id, 'l:clue.' + key)) : null; }
     if (kind === 'u') { const c = st().cards[key]; return c ? { t: 'q', id, kind: 'self', prompt: c.q, back: c.a, depth: 3, topics: [c.topic], why: '', own: true } : null; }
@@ -46,7 +48,7 @@
 
   /* ---------- recall: what is due, most fragile first, subjects mixed ---------- */
   const subjectOf = id => { const m = st().items[id], t = m && m.p[0] || (id[0] === 'q' && PM.question[id.slice(2)] || {}).topic, T = PM.topic[t]; return T ? T.subject : 'x'; };
-  PM.has = id => { const k = id.slice(2); switch (id[0]) { case 'q': return !!PM.question[k]; case 's': return !!PM.skill[k]; case 'u': return !!st().cards[k]; case 'x': return !!PM.findTopic(k); case 'w': return !!PM.clue[k]; case 'p': return !!PM.place[k.slice(0, k.lastIndexOf(':'))]; case 'c': { const L = PM.lesson[k.slice(0, k.lastIndexOf('.'))]; return !!(L && L.cards[+k.slice(k.lastIndexOf('.') + 1)]); } } return false; };
+  PM.has = id => { const k = id.slice(2); switch (id[0]) { case 'q': return !!PM.question[k]; case 's': return !!PM.skill[k]; case 'u': return !!st().cards[k]; case 'x': return !!PM.findTopic(k); case 'w': return !!PM.clue[k]; case 'p': return !!PM.place[k.slice(0, k.lastIndexOf(':'))]; case 'c': { const L = PM.lesson[k.slice(0, k.lastIndexOf('.'))], c = L && L.cards[+k.slice(k.lastIndexOf('.') + 1)]; return !!c && !c.gone /* taken out of use */; } } return false; };
   PM.due = day => Object.keys(st().items).filter(id => st().items[id].due <= day && id[0] !== 'x' && !flagged(id) && PM.has(id));
   /* Minutes one card takes. */
   const COST = { p: 0.2, s: 1.2, x: 3, w: 0.6 }; PM.cost = id => COST[id[0]] || 0.35;
@@ -191,7 +193,7 @@
       if (card.t === 'q' && !card.predict && res) log('ans', { p: card.topics, d: card.depth, ok: res.ok ? 1 : 0, c: res.c, m: 'l', ms: res.ms });
       if ((card.t === 'explain' || card.t === 'order') && res) log('ans', { p: card.topics, d: 3, ok: res.ok ? 1 : 0, m: 'l' });
       p.i++; const L = PM.lesson[p.id], total = P.lesson.steps(p.id).length;
-      if (p.i >= total) { p.over = true; const x = st().lessons[p.id]; log('done', { l: p.id, s: L.subject, pool: x && x.done ? [] : (L.cards || []).map((c, i) => ({ q: `c:${p.id}.${i}`, p: [c.p || L.topics[0]] })) }); } else log('step', { l: p.id, at: p.i });
+      if (p.i >= total) { p.over = true; const x = st().lessons[p.id]; log('done', { l: p.id, s: L.subject, pool: x && x.done ? [] : (L.cards || []).map((c, i) => ({ q: `c:${p.id}.${i}`, p: [c.p || L.topics[0]] })).filter(c => PM.has(c.q)) }); } else log('step', { l: p.id, at: p.i });
     }
   };
 
@@ -319,7 +321,7 @@
   PM.ideas = (n, seed) => {
     const s = st(), day = today(), r = PM.rng(seed), book = t => (PM.books[t.subject] || []).find(b => b.topics && b.topics.includes(t.id));
     const inOrder = new Set(PM.subjects.map(S => PM.nextTopic(S.id)).filter(Boolean).map(t => t.id)), covered = new Set(PM.lessons.filter(L => !(s.lessons[L.id] || {}).done).flatMap(L => L.topics).concat(PM.placeSets.map(x => x.topic), PM.skills.map(x => x.topic)));
-    const open = PM.allTopics(s).filter(t => (t.custom || PM.focus(t.subject) > 0) && !covered.has(t.id) && !s.notes.some(x => x.topic === t.id)).map(t => { const b = book(t); return { t, b, w: PM.height(s, t.id, day) - PM.focus(t.subject) * 0.25 - (b ? 1.6 : 0) - (inOrder.has(t.id) ? 1.4 : 0) - (s.scan[t.id] > 0 && s.scan[t.id] < 2 ? 0.4 : 0) - (t.custom ? 3 : 0) + r.next() * 1.6 }; }).sort((a, b) => a.w - b.w), out = [];
+    const open = PM.allTopics(s).filter(t => (t.custom || PM.focus(t.subject) > 0) && !covered.has(t.id) && !s.notes.some(x => x.topic === t.id)).map(t => { const b = book(t); return { t, b, w: PM.height(s, t.id, day) - PM.focus(t.subject) * 0.25 - (b && b.by !== 'OpenStax' ? 1.6 : 0) /* a textbook is there for every topic */ - (inOrder.has(t.id) ? 1.4 : 0) - (s.scan[t.id] > 0 && s.scan[t.id] < 2 ? 0.4 : 0) - (t.custom ? 3 : 0) + r.next() * 1.6 }; }).sort((a, b) => a.w - b.w), out = [];
     for (const x of open) { if (out.length === n) break; if (!out.some(y => y.t.subject === x.t.subject || (x.t.custom && y.t.custom))) out.push(x); } /* at most one topic of one's own, so that the ordered program goes on */ return out.map(x => ({ topic: x.t, book: x.b || null }));
   };
 

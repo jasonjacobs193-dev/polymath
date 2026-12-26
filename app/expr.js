@@ -198,7 +198,7 @@
   const SYM = { cdot: '·', times: '×', div: '÷', pm: '±', mp: '∓', le: '≤', leq: '≤', ge: '≥', geq: '≥', lt: '<', gt: '>', ne: '≠', neq: '≠', ll: '≪', gg: '≫', approx: '≈', sim: '∼', simeq: '≃', cong: '≅', equiv: '≡', propto: '∝', to: '→', rightarrow: '→', longrightarrow: '⟶', leftarrow: '←', gets: '←', leftrightarrow: '↔', rightleftharpoons: '⇌', uparrow: '↑', downarrow: '↓', mapsto: '↦', Rightarrow: '⇒', implies: '⇒', Leftrightarrow: '⇔', iff: '⇔', infty: '∞', prime: '′', cdots: '⋯', ldots: '…', dots: '…', vdots: '⋮', in: '∈', notin: '∉', cup: '∪', cap: '∩', subset: '⊂', subseteq: '⊆', emptyset: '∅', partial: '∂', nabla: '∇', forall: '∀', exists: '∃', neg: '¬', land: '∧', wedge: '∧', lor: '∨', vee: '∨', perp: '⊥', parallel: '∥', angle: '∠', star: '⋆', ast: '∗', bullet: '•', langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', mid: '|', '|': '|', '{': '{', '}': '}', '%': '%', '$': '$', '&': '&', '#': '#', '_': '_' };
   const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', upsilon: 'υ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω', Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω', hbar: 'ℏ', ell: 'ℓ' };
   const WORDS = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'sinh', 'cosh', 'tanh', 'ln', 'log', 'exp', 'max', 'min', 'arctan', 'arcsin', 'arccos', 'det', 'gcd'], BIG = { int: '∫', oint: '∮', sum: '∑', prod: '∏' }, OVER = { vec: '→', bar: '¯', overline: '¯', hat: '^', dot: '˙', ddot: '¨', tilde: '~' }, SPACE = { quad: 1, qquad: 2, ',': 0.2, ':': 0.2, ' ': 0.2, ';': 0.3, '!': 0 }, FACE = { mathbf: 'bold', mathrm: '', mathit: '', mathsf: '', operatorname: '', textbf: 'bold', mathbb: '' }, SETS = { R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' };
-  const known = w => [SYM, GREEK, BIG, OVER, SPACE, FACE].some(o => Object.prototype.hasOwnProperty.call(o, w)) || WORDS.includes(w) || ['frac', 'dfrac', 'tfrac', 'binom', 'sqrt', 'text', 'left', 'right', 'begin', 'end', 'lim', 'circ', 'degree', 'displaystyle'].includes(w);
+  const DEGREE = '<mo form="postfix" lspace="0" rspace="0">°</mo>', known = w => [SYM, GREEK, BIG, OVER, SPACE, FACE].some(o => Object.prototype.hasOwnProperty.call(o, w)) || WORDS.includes(w) || ['frac', 'dfrac', 'tfrac', 'binom', 'sqrt', 'text', 'left', 'right', 'begin', 'end', 'lim', 'circ', 'degree', 'displaystyle'].includes(w);
   PM.texKnows = known;
   /* `say` hears about everything that the text gets wrong, so that a pack can be refused with a reason. */
   PM.tex = (src, say) => {
@@ -208,10 +208,12 @@
     const group = () => { ws(); if (src[i] === '{') { i++; const r = row('}'); close(); return r; } return atom() || '<mrow></mrow>'; };
     const raw = () => { ws(); let d = 0, s = ''; if (src[i] !== '{') { say('a command without its {'); return ''; } i++; for (;;) { if (i >= src.length) { say('a { without its }'); return s; } const c = src[i++]; if (c === '{') d++; if (c === '}') { if (!d) return s; d--; } s += c; } };
     const mo = (c, extra) => `<mo${extra || ''}>${PM.esc(c)}</mo>`;
+    /* A minus after an opening bracket, a comma or another sign belongs to the number behind it, as in (-5, -8) = -2, and stands close to it. */
+    const sign = at => { const s = src.slice(0, at).trimEnd(); return !s || /[([{,;:=<>+*\/&-]$/.test(s) || /\\(le|leq|ge|geq|lt|gt|ne|neq|approx|equiv|sim|times|cdot|div|pm|mp|to|in)$/.test(s) || s.endsWith('|') && s.split('|').length % 2 === 0; };
     const scripts = (b, big) => {
       let sub, sup;
       for (;;) { ws(); if (src[i] === '_') { i++; sub = group(); } else if (src[i] === '^') { i++; sup = (sup || '') + group(); } else if (src[i] === "'" || src[i] === '’') { i++; sup = (sup || '') + '<mo>′</mo>'; } else break; }
-      if (sub == null && sup == null) return b;
+      if (sub == null && sup == null) return b; if (sup === DEGREE && sub == null) return `<mrow>${b}${sup}</mrow>`;      // the sign stands high by itself, so it is not raised once more
       const under = big === 'under'; if (sup) sup = `<mrow>${sup}</mrow>`; if (sub) sub = `<mrow>${sub}</mrow>`;
       if (sub != null && sup != null) return under ? `<munderover>${b}${sub}${sup}</munderover>` : `<msubsup>${b}${sub}${sup}</msubsup>`;
       if (sub != null) return under ? `<munder>${b}${sub}</munder>` : `<msub>${b}${sub}</msub>`;
@@ -233,19 +235,24 @@
         if (w === 'text') return `<mtext>${PM.esc(raw().replace(/\\([$%&#_{}])/g, '$1'))}</mtext>`; if (w === 'displaystyle') return '';
         if (w === 'mathbb') { const s = raw(); return `<mi>${PM.esc(SETS[s] || s)}</mi>`; } if (w in FACE) { const s = raw(); return /[\\^_]/.test(s) ? `<mrow>${inner(s)}</mrow>` : `<mi mathvariant="normal"${FACE[w] ? ' style="font-weight:bold"' : ''}>${PM.esc(s)}</mi>`; }
         if (w in OVER) return `<mover accent="true"><mrow>${group()}</mrow><mo stretchy="${w === 'overline'}">${OVER[w]}</mo></mover>`;
-        if (w === 'left' || w === 'right') { ws(); let d = src[i++]; if (d === '\\') { const k = /^([a-zA-Z]+|.)/.exec(src.slice(i)) || ['']; i += k[0].length; d = SYM[k[0]] || k[0]; } return d === '.' || d === undefined ? '' : mo(d, ' stretchy="true"' + (d === '|' ? ' lspace="0" rspace="0"' : '')); }
+        if (w === 'left' || w === 'right') {
+          const edge = () => { ws(); let d = src[i++]; if (d === '\\') { const k = /^([a-zA-Z]+|.)/.exec(src.slice(i)) || ['']; i += k[0].length; d = SYM[k[0]] || k[0]; } return d === '.' || d === undefined ? '' : mo(d, ' stretchy="true"' + (d === '|' ? ' lspace="0" rspace="0"' : '')); }, a = edge(); if (w === 'right') return a;
+          /* the two brackets and what stands between them are one piece, so that both have the same height when an exponent follows */
+          const next = /\\(left|right)(?![a-zA-Z])/g; let deep = 1, m; next.lastIndex = i; while (deep && (m = next.exec(src))) deep += m[1] === 'left' ? 1 : -1; if (!m) return a;
+          const body = src.slice(i, m.index); i = m.index + m[0].length; const all = inner(body); return `<mrow>${a}${all}${edge()}</mrow>`;
+        }
         if (w === 'begin') return matrix(); if (w === 'end') { raw(); say('\\end without \\begin'); return ''; }
         if (BIG[w]) return scripts(mo(BIG[w], ' largeop="true"'), w === 'int' || w === 'oint' ? '' : 'under');
         if (w === 'lim') return scripts('<mo movablelimits="false">lim</mo>', 'under') + '<mspace width="0.17em"/>';
         if (WORDS.includes(w)) return (/((^|[^\\a-zA-Z])[a-zA-Z]|[\d)}\]])\s*$/.test(src.slice(0, i - w.length - 1)) ? '<mspace width="0.17em"/>' : '') + scripts(`<mi mathvariant="normal">${w}</mi>`) + '<mspace width="0.12em"/>';      // the space comes after the exponent or the base, as in log_2 8
         if (GREEK[w]) return `<mi>${GREEK[w]}</mi>`; if (w in SPACE) return SPACE[w] ? `<mspace width="${SPACE[w]}em"/>` : '';
-        if (w === 'circ' || w === 'degree') return '<mo form="postfix" lspace="0" rspace="0">°</mo>';
+        if (w === 'circ' || w === 'degree') return DEGREE;
         if (!known(w)) say(`\\${w}, which the app does not know`); return mo(SYM[w] || w);
       }
       const n = /^\d+(?:[.,]\d+)*/.exec(src.slice(i)); if (n) { i += n[0].length; return `<mn>${n[0]}</mn>`; }
       i++; if (c === '}') say('a } without its {'); if (c === '$') say('a $ inside a formula');
       if (/[a-zA-Z]/.test(c)) return `<mi>${c}</mi>`;
-      if (c === '-') return mo('−'); if (c === '*') return mo('·');
+      if (c === '-') return mo('−', sign(i - 1) ? ' form="prefix"' : ''); if (c === '*') return mo('·');
       if ('()[]'.includes(c)) return mo(c, ' stretchy="false"'); if (c === '|') return mo('|', ' stretchy="false" lspace="0" rspace="0"');
       return mo(c);
     };

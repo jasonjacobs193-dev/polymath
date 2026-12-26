@@ -21,7 +21,7 @@ complex | Complex numbers | What happens when you let the square root of minus o
   T('maths', 'Functions', `
 functions | Functions and graphs | Rules that turn one number into another, and their pictures
 exponentials | Exponential growth | Growth in proportion to size
-logs | Logarithms | The question "what power?", and scales that multiply
+logs | Logarithms | The question “what power?” and scales that multiply
 sequences | Sequences and series | Patterns that go on, and what they add up to`);
   T('maths', 'Shape and angle', `
 geometry | Triangles and circles | The Pythagorean theorem, similarity and the oldest proofs
@@ -57,7 +57,7 @@ entropy | Entropy | Why time has a direction
 fluids | Pressure and fluids | Floating, flowing and flying
 solids | Solids and semiconductors | Why metals conduct and glass is clear`);
   T('physics', 'Waves and fields', `
-waves | Waves and sound | How a disturbance travels without its medium
+waves | Waves and sound | How a disturbance moves on while the air or water stays put
 light | Light and optics | Reflection, refraction and interference
 spectrum | The electromagnetic spectrum | From radio to gamma rays
 circuits | Electric circuits | Voltage, current and resistance
@@ -104,7 +104,7 @@ interior | Inside the Earth | Core, mantle and the magnetic field`);
 weather | Weather | Fronts, storms and forecasts
 climate | The climate system | Why the planet is the temperature it is
 climatechange | Climate change | What is happening, and how we know
-oceans | Oceans and currents | The planet’s heat conveyor
+oceans | Oceans and currents | How the sea stores heat and moves it
 watercycle | Rivers and groundwater | Where fresh water goes
 iceages | Ice ages | Glaciers, orbits and sea level`);
   T('earth', 'Space', `
@@ -151,7 +151,7 @@ publichealth | Public health | Why people live longer now`);
 
   S({ id: 'geo', name: 'Geography', focus: 5, x: 1385, y: 270 });
   T('geo', 'Places', `
-geo-europe | Countries of Europe | Placing and naming 45 states
+geo-europe | Countries of Europe | Placing and naming 46 countries
 geo-mideast | North Africa, Middle East, Central Asia | From Morocco to Kyrgyzstan
 geo-asia | Asia and the Pacific | South, East and Southeast Asia, and Oceania
 geo-westafrica | West and Central Africa | From Senegal to Angola
@@ -220,7 +220,7 @@ columbian | The Columbian Exchange | Two worlds meet
 slavetrade | The Atlantic slave trade | The forced migration of millions
 gunpowder | Ottomans, Safavids, Mughals | Three Muslim empires
 mingqing | Ming and Qing China | Silver, stability and size
-japan | Japan: shoguns to Meiji | Closed country to great power
+japan | Japan: shoguns to Meiji | From guarded gates to great power
 scirev | The Scientific Revolution | A new way of finding out
 enlightenment | The Enlightenment | Reason applied to everything`);
   T('world', 'Revolutions and empires', `
@@ -341,7 +341,7 @@ knowledge | What is knowledge? | Certainty, doubt and evidence
 ethics | Ethics | What makes an act right
 freewill | Mind and free will | Are we machines, and does it matter?
 sciencephil | Philosophy of science | Popper, Kuhn and what counts as science
-modernphil | Descartes to Kant | Reason against experience
+modernphil | Descartes to Kant | What reason can know without experience
 existentialism | Nietzsche and existentialism | Meaning without guarantees
 arguments | Arguments and fallacies | Good reasons and bad ones
 chinesephil | Confucius and Daoism | Order, virtue and the Way`);
@@ -381,7 +381,7 @@ architecture | Architecture | Temples, domes and towers`);
 harmony | Scales and harmony | Why some notes go together
 classical | Bach to Beethoven | The common practice
 romantic | Romantic to modern music | Chopin to Stravinsky
-jazz | Blues and jazz | America’s great invention
+jazz | Blues and jazz | The great invention of Black America
 popular | Rock, soul and hip-hop | A century of recorded song
 worldmusic | Music around the world | Ragas, gamelan and griots
 film | Film | Montage, genre and auteurs

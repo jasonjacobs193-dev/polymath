@@ -32,7 +32,7 @@
     const wait = +r.headers.get('retry-after') || 0, rest = r.status === 429 || wait > 0 || r.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(said.message); throw Object.assign(new Error(said.message || 'error ' + r.status), { status: r.status, later: r.status >= 500 || rest, rest, wait: wait || 60 });
   };
   const base64 = text => { const b = new TextEncoder().encode(text); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
-  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }, NONE = hash('[2,[],{}]');
+  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }, /* An update may understand a pack that the version before it had to leave, so each version looks once more. */ none = () => hash(JSON.stringify([PM.made(), [], {}]));
   /* One entry on each line. A file then grows line by line, and stays readable. */
   const file = list => `{"app":"polymath","format":1,"events":[\n${list.map(e => JSON.stringify(e)).join(',\n')}\n]}\n`;
   C.pause = ms => new Promise(r => setTimeout(r, ms));
@@ -67,8 +67,8 @@
       for (const [i, [m, list, f]] of todo.entries()) { if (todo.length > 12) tell(`File ${i + 1} of ${todo.length}`); const odd = (held[f] || [])[2] || []; held[f] = [await put(f, file(list.concat(odd)), `${m}: ${list.length} entries`), list.length, odd]; if (todo.length > 30) await C.pause(1000); /* GitHub accepts about eighty a minute */ }
     }
     full = !await S.settle(); if (!full) for (const f in held) if (MONTH.test(f)) c.seen[f] = held[f].slice(0, 2);
-    const age = p => p.added || 0, packs = () => Object.values(S.kv.packs || {}), mark = () => hash(JSON.stringify([2, packs().map(p => p.id + (age(p) ? '@' + age(p) : '')).sort(), S.half()]));
-    if (far || (c.seen[REST] ? c.seen[REST][1] : NONE) !== mark()) {
+    const age = p => p.added || 0, packs = () => Object.values(S.kv.packs || {}), mark = () => hash(JSON.stringify([PM.made(), packs().map(p => p.id + (age(p) ? '@' + age(p) : '')).sort(), S.half()]));
+    if (far || (c.seen[REST] ? c.seen[REST][1] : none()) !== mark()) {
       if (!far && there[REST]) { far = JSON.parse(await get(REST)); await S.restore({ app: 'polymath', events: [], packs: far.packs }, true); } const every = Object.fromEntries(packs().map(p => [p.id, p])); for (const p of far && Array.isArray(far.packs) ? far.packs : []) if (p && !(every[p.id] && age(every[p.id]) > age(p))) every[p.id] = p;   // of two editions the newer one counts. A pack that was removed on this device stays there for the others
       const now = { app: 'polymath', format: 1, events: [], packs: Object.keys(every).sort().map(k => every[k]), half: S.halves(far), ...S.strange(far).parts }, some = now.packs.length || Object.keys(now.half).length; if (far ? JSON.stringify(far) !== JSON.stringify(now) : some) await put(REST, JSON.stringify(now), 'Lesson packs, and what is half done'); if (there[REST]) c.seen[REST] = [there[REST], mark()];
     }
