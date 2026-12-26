@@ -20,6 +20,13 @@ PM.releases = [
     'Disputed borders are drawn as most governments see them, with stripes where somebody else is in control.',
     'Names such as Potosí and Göbekli Tepe come with a hint on how to say them.',
     'Long formulas fit on a phone, and signs and brackets are easier to read.'
+  ] },
+  { n: 4, date: '2026-12-26', title: 'Something new every evening', p: [
+    'From now on every evening brings one new thing: a lesson, a page of math or a map. It comes after a short warm-up. Then follow the rest of the recall and a small surprise.',
+    'Tests come in pieces beside it. You can leave each of them out and take it later, under Program.',
+    'An evening that you do not finish makes room for a new plan the next day, and a lesson goes on where you stopped. If you choose another length on Today, it holds for that day only.',
+    '“I know this already” asks for proof in a few questions, and then the lesson counts as done.',
+    'The last page says what the evening brought, and shows the question that comes next time.'
   ] }
 ];
 PM.changes = [

@@ -38,7 +38,7 @@
     panel.replaceChildren(el('nav', { class: 'nav', 'aria-label': 'Main' }, NAV.map(([k, l]) => el('button', { type: 'button', 'aria-current': at2(k) ? 'page' : null, onclick: () => app.open(k) }, l))), el('div', { class: 'scroller' }, body)); if (kept) kept();
     for (const b of $('tabs').children) on(b.dataset.page) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
     fit(); if (wide()) panel.querySelector('.scroller').scrollTop = at; else window.scrollTo(0, at);
-    if (atlas) { if (page !== 'topic' && page !== 'map' && atlas.picked) { atlas.picked = null; atlas.redraw(); } if (!wide()) aim(old, from); } if (!quiet && body) { const h = body.querySelector('h1'); if (h && app.ready) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    if (atlas) { if (page !== 'topic' && page !== 'map' && atlas.picked) { atlas.picked = null; atlas.redraw(); } if (!wide()) aim(old, from); } if (body && (!quiet || (!kept && (!document.activeElement || document.activeElement === document.body)))) { const h = body.querySelector('h1'); if (h && app.ready) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   };
   /* Where the map looks, on a phone: at the topic, at the field, or at everything. */
   const aim = (old, from) => {
@@ -68,14 +68,19 @@
   const close = () => { live = null; $('stage').hidden = true; $('stage').replaceChildren(); document.documentElement.classList.remove('busy'); document.body.classList.remove('busy'); tint(); dim(); };
   /* After a session: back to the page that the Back button asked for, or else on to this one. */
   const onward = (page, arg) => { const s = leaving; leaving = null; if (s) show(s.page === 'session' ? 'today' : s.page, s.page === 'session' ? null : s.arg, s.y || 0, true, s); else { app.trail = []; note('replace', page, arg); show(page, arg, 0); } };
-  app.study = id => { let part; const end = () => { close(); app.refresh(900); onward('topic', id); sync(1); }; enter({ stop: () => { PM.saveTyping(); end(); } }); $('stage').replaceChildren(el('div', { class: 'session' }, el('main', { class: 'body' }, part = PM.ownStudy(id, end, true)))); const h = part.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); };
-  app.start = sess => {
-    /* a test or a lesson opened on the side leaves alone the session that is waiting half done */
-    const waiting = PM.resume(); sess.side = !!waiting && waiting.id !== sess.id; const before = PM.store.at(); app.plan = null; if (!sess.side) PM.store.setKv('session', sess); if (PM.store.file.state === 'ask') PM.store.file.sync(1); enter({ stop: () => { } }); atlas.set(before, today());
+  app.study = id => { let part; const end = () => { close(); app.refresh(900); id ? onward('topic', id) : onward('today', null); sync(1); }; enter({ stop: () => { PM.saveTyping(); end(); } }); $('stage').replaceChildren(el('div', { class: 'session' }, el('main', { class: 'body' }, part = PM.ownStudy(id, end, true)))); const h = part.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+  /* Where a trip began, for the button that leads back there. */
+  const named = () => { const { page, arg } = app, T = (page === 'topic' || page === 'map') && arg && PM.findTopic(arg); return T ? T.name : page === 'map' ? 'the map' : page === 'program' ? arg ? PM.subject[arg].name : 'your program' : ''; };
+  const homeward = () => { const s = history.state; if (s && s.page === 'session' && s.n > 0) { app.trail.push(null); history.back(); } else show(app.page, app.arg, 0, true); };
+  /* side: a test or a lesson that was opened on the map or in the program. That is a trip. It never takes the place of the session of the day, and it ends on the page where it began. If no other session is waiting, it is kept while it runs, so that it can go on after the phone has closed the app. */
+  app.start = (sess, side) => {
+    const waiting = PM.resume(), other = !!waiting && waiting.id !== sess.id, before = PM.store.at(); if (side) sess.trip = 1; sess.home = side ? named() : ''; sess.side = !!sess.trip || other; sess.alone = !other; app.plan = null; if (sess.alone) PM.store.setKv('session', sess); if (PM.store.file.state === 'ask') PM.store.file.sync(1); enter({ stop: () => { } }); atlas.set(before, today());
     live = PM.Session($('stage'), sess, (how, up) => {
-      close(); sync(1); if (how !== 'more' && how !== 'back' && PM.store.changed) return location.reload(); if (how === 'more') return app.start(PM.buildSession(10)); const back = how === 'back' && PM.resume(); if (back) return app.start(back);
+      close(); sync(1); if (how === 'more') return app.start(PM.buildSession(10)); if (how === 'prove' || how === 'first') return app.start(PM.buildSession(Math.max(10, PM.usual() - Math.round(PM.store.state.minutes[today()] || 0)), how === 'prove' ? 'V:-' : undefined)); const back = how === 'back' && PM.resume(); if (back) return app.start(back);
       /* On a phone the land rises on the whole map. Then comes the list of what rose. */
-      const map = how === 'done' && !wide() && !leaving; if (atlas.picked) atlas.picked = null; onward(map ? 'map' : 'today', null); if (how === 'done') { if (wide()) atlas.reset(); setTimeout(() => app.refresh(2600), map ? 900 : 500); if (map && up && up.length) setTimeout(() => { if (app.page === 'map' && !app.arg && !busy()) { app.rose = up; app.open('map', null, true); } }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 3300); } else app.refresh(1200);
+      const map = how === 'done' && !wide() && !leaving, trip = !!sess.trip && !map; if (trip && sess.alone) { PM.store.setKv('session', undefined); PM.settleDrafts(true); }
+      if (PM.store.changed) { if (trip) try { sessionStorage.setItem(THEN, JSON.stringify([app.page, app.arg])); } catch (e) { /* then it opens with Today */ } return location.reload(); }
+      if (trip && !leaving) homeward(); else { if (atlas.picked) atlas.picked = null; onward(map ? 'map' : 'today', null); } if (how === 'done') { if (wide()) atlas.reset(); setTimeout(() => app.refresh(2600), map ? 900 : 500); if (map && up && up.length) setTimeout(() => { if (app.page === 'map' && !app.arg && !busy()) { app.rose = up; app.open('map', null, true); } }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 3300); } else app.refresh(1200);
     });
   };
   app.sync = () => sync(0);
@@ -175,7 +180,7 @@
     PM.store.listen(n => { if (n) { app.plan = null; app.theme(); app.refresh(); } if (busy() || !still()) return; if (PM.store.changed) return location.reload(); app.open(app.page, app.arg, true); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !busy() && (app.page === 'topic' || (app.page === 'map' && app.arg))) app.back(); });
     /* coming back to the window: perhaps on another day, and perhaps after a session on another computer */
-    let now = today(); const back = () => { if (document.hidden) { if (PM.store.cloud.behind()) others(); return dim(); } awake(); if (Date.now() - looked > 36e5) { looked = Date.now(); touched = false; if (reg) reg.update().catch(() => { /* no connection */ }); swap(); } if (today() !== now) { now = today(); app.refresh(); PM.settleDrafts(); if (!busy() && app.page === 'today') app.open('today', null, true); } sync(0); };
+    let now = today(); const back = () => { if (document.hidden) { if (PM.store.cloud.behind()) others(); return dim(); } awake(); if (Date.now() - looked > 36e5) { looked = Date.now(); touched = false; if (reg) reg.update().catch(() => { /* no connection */ }); swap(); } if (live && live.old && live.old()) live.leave(); if (today() !== now) { now = today(); app.refresh(); PM.settleDrafts(); if (!busy() && app.page === 'today') app.open('today', null, true); } sync(0); };
     document.addEventListener('visibilitychange', back); addEventListener('focus', back); sync(0);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(yes => { PM.store.lasts = yes; }).catch(() => { /* it does not say */ });
     renew();

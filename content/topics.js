@@ -36,7 +36,7 @@ optimization | Using derivatives | Best, biggest, fastest, and how rates connect
 integrals | Integrals | Adding up infinitely many slivers
 diffeq | Differential equations | Describing a thing by how it changes`);
   T('maths', 'Chance and proof', `
-counting | Counting | How many ways can it happen?
+counting | Counting and combinations | How many ways can it happen?
 probability | Probability | Measuring chance, and combining it
 bayes | Bayes and evidence | How far new evidence should move you
 distributions | Averages and spread | What is typical, and how much things vary
@@ -114,7 +114,7 @@ solarsystem | The solar system | Planets, moons and leftovers
 stars | Stars | How they shine, live and die
 galaxies | Galaxies and black holes | Cities of stars
 cosmology | The Big Bang | The universe’s history and fate
-exoplanets | Other worlds | Planets around other stars, and life
+exoplanets | Planets of other stars | How they are found, and whether anything lives there
 spaceflight | Space exploration | Getting there`);
 
   S({ id: 'life', name: 'Life and medicine', focus: 1, x: 1150, y: 420 });
@@ -195,12 +195,12 @@ bronzeage | The Bronze Age and its collapse | A connected world that fell apart`
   T('world', 'The classical world', `
 greece | Ancient Greece | City-states, democracy and war
 persia | The Persian empires | The first superpower
-alexander | Alexander and after | Greek culture from Egypt to India
+alexander | Alexander and the Greek world | Greek culture from Egypt to India
 romerepublic | The Roman Republic | How it rose and why it failed
 romeempire | The Roman Empire | Peace, plague and division
 han | Qin and Han China | Unification and the scholar-official
 indiaclassical | Mauryan and Gupta India | Ashoka, mathematics and trade
-axial | The great traditions | When philosophies and religions took shape`);
+axial | The age of Confucius and Buddha | When lasting philosophies and religions took shape`);
   T('world', 'The connected world', `
 silkroads | The Silk Roads | Goods, ideas and germs across Eurasia
 islamrise | The rise of Islam | From Arabia to an empire in a century
@@ -245,7 +245,7 @@ since1989 | The world since 1989 | Globalization and its critics`);
   S({ id: 'us', name: 'American history', focus: 4, x: 1060, y: 810 });
   T('us', 'Before the nation', `
 precontact | Native America before 1492 | A populated continent
-colonies | The colonies | Thirteen experiments, and others
+colonies | The thirteen colonies | From Jamestown to the eve of revolution
 slaveryroots | Slavery takes root | How a labor system became a racial one
 revolution | The American Revolution | From tax protest to independence
 constitution | Making the Constitution | A second try at a government`);
@@ -257,7 +257,7 @@ marketrev | The market revolution | Canals, cotton and wages
 reform | Reformers and abolitionists | Awakening and agitation
 westward | Westward expansion | Land, war and Manifest Destiny`);
   T('us', 'Civil War and after', `
-sectional | The road to war | Why compromise stopped working
+sectional | The road to the Civil War | Why compromise stopped working
 civilwar | The Civil War | Union and emancipation
 reconstruction | Reconstruction | The second founding, and its defeat
 jimcrow | Jim Crow | Segregation and resistance`);
@@ -265,7 +265,7 @@ jimcrow | Jim Crow | Segregation and resistance`);
 gildedage | The Gilded Age | Railroads, steel and strikes
 immigration | Immigration | Who came, and who was kept out
 progressive | The Progressive Era | Fixing what industry broke
-usempire | America overseas | 1898 to the League of Nations
+usempire | America becomes a world power | 1898 to the League of Nations
 twenties | The 1920s | Jazz, migration and backlash
 newdeal | Depression and New Deal | A new idea of government
 homefront | World War II at home | Mobilizing a nation`);
@@ -275,7 +275,7 @@ civilrights | The civil rights movement | Law, courage and strategy
 sixties | The Great Society | Medicare, immigration reform and unrest
 vietnam | The Vietnam War | How it began and what it broke
 watergate | Watergate and the 1970s | Trust lost
-reagan | The conservative turn | Reagan and after
+reagan | The Reagan era | The conservative turn, and what came after
 since1990 | America since 1990 | Boom, terror, crash and division`);
 
   S({ id: 'civics', name: 'Government and economics', focus: 3, x: 760, y: 800 });
@@ -306,7 +306,7 @@ inflation | Money and inflation | What money is, and why it shrinks
 fiscal | Taxes and public debt | How governments pay
 centralbanks | Central banks | The price of borrowing
 recessions | Recessions and unemployment | Why economies stumble
-trade | Trade | Comparative advantage and its losers
+trade | International trade | Comparative advantage and its losers
 finance | Finance and crises | Stocks, bonds and panics
 econthinkers | Great economists | Smith, Marx, Keynes and Hayek`);
 
@@ -362,7 +362,7 @@ epic | Epic poetry | Gilgamesh, Homer and the Ramayana
 tragedy | Tragedy and comedy | The Greek stage and its children
 shakespeare | Shakespeare | The plays and why they last
 novel | The novel | From Murasaki to Austen
-russianlit | The Russians | Tolstoy, Dostoevsky, Chekhov
+russianlit | The great Russian writers | Tolstoy, Dostoevsky, Chekhov
 americanlit | American literature | From Douglass to Morrison
 modernism | Modernist writing | Joyce, Woolf, Kafka, Eliot
 poetry | Poetry | Meter, form and compression
@@ -410,8 +410,9 @@ printing | Printing and information | Gutenberg and before
 measurement | Measurement | The meter, the second and trust
 fertilizer | Feeding billions | Fertilizer and the Green Revolution`);
 
-  /* Invented topics, mixed into the first scan to see how often you claim to know something that does not exist. */
-  PM.foils.push('The Treaty of Valmorel', 'Vasquez-Holm numbers', 'The Ostrander Compromise', 'Calorific parallax', 'The Tamarind Rebellion', "Hargreave’s paradox",
-    'The Trieste school of economics', 'Counter-tidal subduction', 'The Edict of Marsala', 'Osmotic inheritance', 'The Ballantyne Amendments', 'Corinthian minimalism',
-    'Ashgrove syndrome', 'The Hesperian cadence', 'The Karlov Doctrine', 'Lateral photosynthesis', 'Boreal socialism', 'The Quillon process', 'The Zemlyan migration', 'Reciprocal erosion');
+  /* Invented topics, mixed into the first scan to see how often you claim to know something that does not exist: [name, the field it stands under, the name that it replaced].
+     Their places in this list decide where they come up, so a new name always takes the place of an old one. Look for a name on the web before you use it: seven of the first twenty came too close to something real. */
+  PM.foils.push(['The Treaty of Valmorel', 'world'], ['Vasquez-Holm numbers', 'maths'], ['The Ostrander Compromise', 'us'], ['Calorific parallax', 'physics'], ['The Brackendale Rebellion', 'world', 'The Tamarind Rebellion'], ['Hargreave’s paradox', 'ideas'],
+    ['The Castellane multiplier', 'civics', 'The Trieste school of economics'], ['Counter-tidal subduction', 'earth'], ['The Edict of Matera', 'world', 'The Edict of Marsala'], ['Osmotic inheritance', 'life'], ['The Thorncastle Amendments', 'civics', 'The Ballantyne Amendments'], ['Corinthian minimalism', 'arts'],
+    ['Ashgrove syndrome', 'mind'], ['The Hesperian cadence', 'arts'], ['The Lindgaard Doctrine', 'us', 'The Karlov Doctrine'], ['Lateral photosynthesis', 'life'], ['Interstitial mercantilism', 'civics', 'Boreal socialism'], ['The Quillon process', 'chem'], ['The Zemlyan migration', 'world'], ['Sympathetic erosion', 'geo', 'Reciprocal erosion']);
 })();

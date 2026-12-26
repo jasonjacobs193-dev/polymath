@@ -89,9 +89,9 @@
         break;
       }
       case 'scan': active = true; if (ev.f) st.foils[ev.p] = ev.r; else st.scan[ev.p] = ev.r; break;
-      case 'step': active = true; { const L = st.lessons[ev.l] = st.lessons[ev.l] || { at: 0, done: 0 }; L.at = ev.at || 0; } break;
-      case 'done': active = true; { const L = st.lessons[ev.l] = st.lessons[ev.l] || { at: 0, done: 0 }; L.done = day; L.at = 0; L.t = ev.t; if (ev.s) st.mains.push([ev.s, day]); for (const c of later(ev)) if (!st.items[c.q]) { st.items[c.q] = { S: 1.5, D: 5, last: day, due: day + 1 + (PM.hash(c.q) % 2), n: 0, slips: 0, ok: true, c: 1, p: c.p || [], ...(c.late ? { late: 1 } : {}) }; } } break;
-      case 'skill': { const k = st.skills[ev.s] = st.skills[ev.s] || { p: null, right: 0, wrong: 0, passed: 0 }; k.t = ev.t; if (ev.pass) { k.passed = day; k.p = Math.max(k.p || 0, 0.9); } else k.tried = day; st.mains.push(['maths', day]); } break;
+      case 'step': active = true; { const L = st.lessons[ev.l] = st.lessons[ev.l] || { at: 0, done: 0 }; L.at = ev.at || 0; L.on = ev.t; } break;
+      case 'done': active = true; { const L = st.lessons[ev.l] = st.lessons[ev.l] || { at: 0, done: 0 }; L.done = day; L.at = 0; L.t = ev.t; L.by = ev.by || ''; if (ev.s && !ev.by && !/^D:/.test(ev.l)) st.mains.push([ev.s, day]); /* a map drill has a rhythm of its own, and a lesson that you knew already was nobody's turn */ for (const c of later(ev)) if (!st.items[c.q]) { st.items[c.q] = { S: 1.5, D: 5, last: day, due: day + 1 + (PM.hash(c.q) % 2), n: 0, slips: 0, ok: true, c: 1, p: c.p || [], ...(c.late ? { late: 1 } : {}) }; } } break;
+      case 'skill': { const k = st.skills[ev.s] = st.skills[ev.s] || { p: null, right: 0, wrong: 0, passed: 0 }; k.t = ev.t; if (ev.pass) { k.passed = day; k.p = Math.max(k.p || 0, 0.9); k.miss = 0; } else { k.tried = day; k.miss = (k.miss || 0) + 1; } st.mains.push(['maths', day]); } break;
       case 'adone': { const old = st.assessed[ev.a]; st.assessed[ev.a] = { day, t: ev.t, right: ev.right, of: ev.of, all: (old ? old.all : []).concat([[day, ev.score == null ? ev.right / Math.max(1, ev.of) : ev.score]]) }; }
         /* A skill passed long ago that a new assessment finds missing is taught again. */
         if (ev.skills) for (const [id, p] of Object.entries(ev.skills)) { const k = st.skills[id] = st.skills[id] || { p: null, right: 0, wrong: 0, passed: 0 }; k.p = p; if (p < 0.4 && k.passed && day - k.passed > 180) k.passed = 0; }
@@ -149,9 +149,11 @@
     const fade = f => 0.55 + 0.45 * Math.min(1, f / 0.97), own = Math.min(T.h, Math.max(PM.ceiling(PM.proof(st, id)), 1.2)), h = Math.max(own > 0 ? own * fade(PM.fresh(st, id, day)) : 0, T.guess ? T.guess * fade(recall(day - T.guessed, 60)) : 0), cov = PM.coverage(st, id, day);
     return cov ? Math.min(5, cov.share * 2.45 + h * 0.51) : h;
   };
+  /* The invented topics that you have judged: [name, what you said]. A few of the first ones came too close to something real. They have been replaced, and what was said about them counts for nothing. */
+  PM.judged = st => PM.foils.map(([name]) => [name, st.foils['foil:' + name]]).filter(x => x[1] != null);
   /* How far to believe untested claims, from invented topics claimed and from claims later tested. */
   PM.claimTrust = st => {
-    const f = Object.values(st.foils); const fooled = f.length ? f.reduce((s, r) => s + (r === 2 ? 1 : r === 1.5 ? 0.7 : r === 1 ? 0.4 : 0), 0) / f.length : 0;
+    const f = PM.judged(st).map(x => x[1]); const fooled = f.length ? f.reduce((s, r) => s + (r === 2 ? 1 : r === 1.5 ? 0.7 : r === 1 ? 0.4 : 0), 0) / f.length : 0;
     let right = 0, n = 0; for (const id in st.scan) if (st.scan[id] === 2 && st.topics[id] && st.topics[id].right + st.topics[id].wrong) { n++; if (PM.level(st.topics[id].h) >= 2) right++; }
     const tested = (right + 3) / (n + 4);
     return clamp((1 - fooled) * tested, 0, 1);
