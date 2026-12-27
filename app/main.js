@@ -3,7 +3,7 @@
 (function () {
   const el = PM.el, $ = id => document.getElementById(id), { icon, button } = PM.ui, app = PM.app = { page: 'today', arg: null, trail: [], plan: null }; let atlas = null, live = null, leaving = null;
   const NAV = [['today', 'Today'], ['program', 'Program'], ['index', 'Index'], ['progress', 'Progress'], ['settings', 'Settings']], TABS = [['today', 'Today'], ['map', 'Map'], ['program', 'Program'], ['progress', 'Progress'], ['settings', 'Settings']];
-  const wide = () => innerWidth >= 700, busy = () => document.body.classList.contains('busy'), today = () => PM.dayNumber(PM.now()), sub = (page, arg) => page === 'topic' || page === 'add' || page === 'news' || (page === 'program' && !!arg); PM.small = () => !wide(); PM.touch = () => matchMedia('(pointer: coarse)').matches;
+  const wide = () => innerWidth >= 700, busy = () => document.body.classList.contains('busy'), today = () => PM.dayNumber(PM.now()), sub = (page, arg) => page === 'topic' || page === 'add' || page === 'news' || page === 'levels' || (page === 'program' && !!arg); PM.small = () => !wide(); PM.touch = () => matchMedia('(pointer: coarse)').matches;
 
   app.theme = () => { const t = PM.store.setting('theme', 'auto'), dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; if (atlas) atlas.theme(dark ? 'dark' : 'light'); if ($('key')) key(); tint(); };
   app.refresh = rise => { if (atlas) atlas.set(PM.store.state, today(), rise ? { rise } : null); };
@@ -34,7 +34,7 @@
   /* from: the step in the history that is shown again */
   const show = (page, arg, at, quiet, from) => {
     if (PM.store.changed && page !== app.page && !busy()) { try { sessionStorage.setItem(THEN, JSON.stringify([page, arg])); } catch (e) { /* then it opens with Today */ } return location.reload(); } const old = app.page, panel = $('panel'), kept = quiet && page === old && arg === app.arg && app.ready ? hold(panel) : null; app.page = page; app.arg = arg; let body; try { body = PM.pages[page](app, arg); } catch (e) { body = broken(e); } panel.dataset.page = document.body.dataset.page = page; panel.hidden = !body; document.body.classList.toggle('carded', page === 'map' && !!body);
-    const at2 = k => k === page || (page === 'topic' && k === 'index') || (page === 'add' && k === 'index'), on = k => k === page || (k === 'map' && ['index', 'topic', 'add'].includes(page));
+    const at2 = k => k === page || (page === 'topic' && k === 'index') || (page === 'add' && k === 'index'), on = k => k === page || (k === 'map' && ['index', 'topic', 'add', 'levels'].includes(page));
     panel.replaceChildren(el('nav', { class: 'nav', 'aria-label': 'Main' }, NAV.map(([k, l]) => el('button', { type: 'button', 'aria-current': at2(k) ? 'page' : null, onclick: () => app.open(k) }, l))), el('div', { class: 'scroller' }, body)); if (kept) kept();
     for (const b of $('tabs').children) on(b.dataset.page) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
     fit(); if (wide()) panel.querySelector('.scroller').scrollTop = at; else window.scrollTo(0, at);
@@ -147,7 +147,7 @@
   };
 
   /* ---------- what floats on the map ---------- */
-  const key = () => { const t = document.documentElement.dataset.theme, water = h => `rgb(${PM.rampColor(h, t).join(',')})`, land = [5, 4, 3, 2, 1].map(l => [PM.levelColor(l, t), PM.LEVELS[l]]), sea = PM.CLAIMS.map(c => [water(c[3]), c[2]]).reverse(), part = (name, rows) => [el('p', {}, name), el('ul', {}, rows.map(([c, l]) => el('li', {}, el('span', { class: 'chip', style: `background:${c}` }), l)))], old = $('key').querySelector('details'); $('key').replaceChildren(el('details', { open: old ? old.open : wide() && innerHeight > 560 }, el('summary', {}, 'Key'), part('Land: what you have shown', land), part('Water: what you said', sea))); };
+  const key = () => { const t = document.documentElement.dataset.theme, water = h => `rgb(${PM.rampColor(h, t).join(',')})`, land = [5, 4, 3, 2, 1].map(l => [PM.levelColor(l, t), PM.LEVELS[l]]), sea = PM.CLAIMS.map(c => [water(c[3]), c[2]]).reverse(), part = (name, rows) => [el('p', {}, name), el('ul', {}, rows.map(([c, l]) => el('li', {}, el('span', { class: 'chip', style: `background:${c}` }), l)))], old = $('key').querySelector('details'); $('key').replaceChildren(el('details', { open: old ? old.open : wide() && innerHeight > 560 }, el('summary', {}, 'Key'), part('Land: what you have shown', land), part('Water: what you said', sea), el('button', { type: 'button', class: 'link', onclick: () => app.open('levels') }, 'What the levels mean'))); };
   const search = () => {
     const box = $('search'), list = el('ul', { class: 'found', hidden: true }), input = el('input', { type: 'search', placeholder: 'Find a topic', 'aria-label': 'Find a topic on the map', autocomplete: 'off', enterkeyhint: 'search', oninput: () => {
       const k = input.value.trim(), hits = k ? PM.find(k, PM.store.state).slice(0, 7) : [], go = f => () => { input.value = ''; list.hidden = true; input.blur(); f(); }; list.hidden = !k;
@@ -170,7 +170,7 @@
     document.addEventListener('scroll', () => { if (narrow === !wide() && !busy()) spot = [app.page, app.arg, top()]; }, { capture: true, passive: true });
     addEventListener('resize', () => {
       if (narrow !== wide()) { if (narrow) document.body.style.setProperty('--view', view() + 'px'); return; } narrow = !wide(); const s = spot; spot = null;
-      if (!busy() && app.page !== 'map' && written()) { fit(); if (!wide()) aim(app.page); else atlas.reset(1); return; }
+      if (!busy() && app.page !== 'map' && (written() || !still())) { fit(); if (!wide()) aim(app.page); else atlas.reset(1); return; }
       if (app.page === 'map') { map = { page: app.arg ? 'topic' : 'today', arg: app.arg }; show(map.page, map.arg, 0, true); note('replace', map.page, map.arg); }
       else if (map && !wide() && map.page === app.page && map.arg === app.arg) { show('map', map.arg, 0, true); note('replace', 'map', map.arg); map = null; }
       else { show(app.page, app.arg, 0, true); let n = s && s[0] === app.page && s[1] === app.arg && s[2] && $('panel').querySelector('.page'); if (n) { for (const i of s[2]) { if (!n.children[i]) break; n = n.children[i]; } n.scrollIntoView({ block: 'start' }); } }

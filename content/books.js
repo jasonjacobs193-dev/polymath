@@ -3,6 +3,7 @@ Object.assign(PM.books, {
   maths: [
     { title: 'Calculus Made Easy', by: 'Silvanus P. Thompson', note: 'Written in 1910 for people who had been frightened by the subject. Its motto: “What one fool can do, another can.” Free online.', topics: ['limits', 'derivatives', 'integrals'], url: 'https://www.gutenberg.org/ebooks/33283' },
     { title: 'Essence of Calculus', by: 'Grant Sanderson (3Blue1Brown)', note: 'Short free films that let you *see* why each rule is true. Watch one before you study it and again afterward.', topics: ['derivatives', 'integrals', 'limits', 'optimization'], url: 'https://www.3blue1brown.com/topics/calculus' },
+    { title: 'The Feynman Lectures, volume I, chapters 8 and 9', by: 'Richard Feynman, Robert Leighton and Matthew Sands', note: 'Calculus from the side of physics. Speed and distance come out of small steps, and a planet goes around the Sun in small steps of time, with arithmetic. Free online.', topics: ['derivatives', 'diffeq'], url: 'https://www.feynmanlectures.caltech.edu/I_08.html' },
     { title: 'Infinite Powers', by: 'Steven Strogatz', note: 'What calculus is for, from Archimedes to HIV drugs. No exercises, much insight.', topics: ['derivatives', 'integrals', 'diffeq', 'infinity'] },
     { title: 'Precalculus', by: 'OpenStax', note: 'A free full textbook with plenty of exercises, for when you want more practice than this app gives.', topics: ['functions', 'exponentials', 'logs', 'trig', 'circular'], url: 'https://openstax.org/details/books/precalculus-2e' },
     { title: 'Calculus, Volume 1', by: 'OpenStax', note: 'The free counterpart of the thick book from your college course: limits, derivatives and integrals.', topics: ['limits', 'derivatives', 'optimization', 'integrals'], url: 'https://openstax.org/details/books/calculus-volume-1' },
@@ -69,6 +70,7 @@ Object.assign(PM.books, {
   ],
   physics: [
     { title: 'The Feynman Lectures on Physics', by: 'Richard Feynman, Robert Leighton and Matthew Sands', note: 'Free online. You know enough to enjoy them. Begin with chapters 1 to 4 and 46.', url: 'https://www.feynmanlectures.caltech.edu/' },
+    { title: 'The Feynman Lectures, volume I, chapters 8 and 9', by: 'Richard Feynman, Robert Leighton and Matthew Sands', note: 'Read these two before any other book about motion. Chapter 8 builds speed and distance out of small steps, and chapter 9 moves a planet around the Sun in small steps of time, with arithmetic. Free online.', topics: ['kinematics', 'newton'], url: 'https://www.feynmanlectures.caltech.edu/I_08.html' },
     { title: 'The Theoretical Minimum', by: 'Leonard Susskind and George Hrabovsky', note: 'Real physics with the real mathematics, and nothing else. Wait until you are comfortable with derivatives.', topics: ['kinematics', 'newton', 'energy', 'momentum'] },
     { title: 'Black Holes and Time Warps', by: 'Kip Thorne', note: 'Relativity by one of the people who later caught gravitational waves.', topics: ['relativity', 'generalrel', 'gravity'] },
     { title: 'Something Deeply Hidden', by: 'Sean Carroll', note: 'What quantum mechanics might mean. It argues for one answer, and says so.', topics: ['quantum'] },

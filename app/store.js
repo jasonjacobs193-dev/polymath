@@ -15,8 +15,8 @@
      An entry that is whole, but says something that this version does not understand, comes from a newer one. It is kept in S.other and passed on as it is, in every copy, until an update understands it. */
   const num = x => typeof x === 'number' && isFinite(x), str = x => typeof x === 'string', id = x => str(x) && !x.split(/[:.]/).some(y => y in {}), may = f => x => x == null || f(x), each = f => x => Array.isArray(x) && x.every(f), table = x => !!x && typeof x === 'object' && Object.entries(x).every(([k, v]) => id(k) && num(v));
   const SHAPE = {
-    ans: { p: may(each(id)), q: may(id), d: may(num), c: may(x => x === 0 || x === 1 || x === 2) }, scan: { p: id, r: num }, step: { l: id, at: may(num) }, done: { l: id, s: may(id), by: may(id), pool: may(each(c => !!c && id(c.q) && may(each(id))(c.p))) }, skill: { s: id },
-    adone: { a: id, right: num, of: num, score: may(num), skills: may(table), raise: may(table) }, aside: { a: id }, clue: { a: id }, time: { min: x => num(x) && x >= 0 }, set: { key: id }, flag: { q: id, note: may(str), where: may(str), text: may(str) }, unflag: { q: id },
+    ans: { p: may(each(id)), q: may(id), d: may(num), c: may(x => x === 0 || x === 1 || x === 2), b: may(x => x === 0 || x === 1), got: may(each(num)) }, scan: { p: id, r: num }, step: { l: id, at: may(num) }, done: { l: id, s: may(id), by: may(id), pool: may(each(c => !!c && id(c.q) && may(each(id))(c.p))) }, skill: { s: id },
+    adone: { a: id, right: num, of: num, score: may(num), skills: may(table), raise: may(table), ideas: may(table), since: may(num) }, aside: { a: id }, clue: { a: id }, time: { min: x => num(x) && x >= 0 }, set: { key: id }, flag: { q: id, note: may(str), where: may(str), text: may(str) }, unflag: { q: id },
     topic: { id, name: str, blurb: may(str), cluster: id, x: num, y: num }, untopic: { id }, card: { id, topic: id, q: str, a: str }, uncard: { id }, note: { topic: id, text: str, source: may(str) }, unnote: { id }, said: { topic: id, q: str, text: str, old: may(id) }, unsaid: { id }, clock: { ids: each(str), by: num, n: may(num) }, undo: { id }, same: { a: id, q: may(id), text: may(str) }, noted: { ids: each(id) }
   };
   const RULES = Object.fromEntries(Object.entries(SHAPE).map(([k, s]) => [k, Object.entries(s)])), whole = e => !!e && typeof e === 'object' && id(e.i) && id(e.k) && num(e.t) && e.t > 0 && e.t < 8.64e15 /* the last date there is */, sense = e => (RULES[e.k] || []).every(([f, ok]) => ok(e[f]));
@@ -142,7 +142,7 @@
   const entry = (k, data) => { if (data && ('i' in data || 't' in data || 'k' in data)) throw new Error('An event may not bring its own i, t or k: ' + k); const t = PM.now(); return Object.assign({ i: t.toString(36) + '-' + (S.kv.device || 'x') + '-' + (seq++).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 5), t, k }, data, PM.edition ? { w: PM.edition } : null /* see news.js */); };
   S.log = (k, data) => {
     const e = entry(k, data); if (e.t >= latest() && !TURNS.test(k)) { S.events.push(e); S.ids.add(e.i); PM.apply(S.state, e); } else S.load(every().concat(e));   // clock moved back: replay in order
-    post({ entry: e }); S.saving = write('events', [e]); return e;
+    if (S.trace) S.trace.push(e.i); post({ entry: e }); S.saving = write('events', [e]); return e;
   };
   /* Takes back one entry, or several at once, whatever they were. They stay in the record, so that all devices come to the same result. */
   S.undo = ids => { const list = [].concat(ids).map(id => entry('undo', { id })); S.load(every().concat(list)); list.forEach(e => post({ entry: e })); S.saving = write('events', list); return list[0]; };
@@ -194,7 +194,7 @@
     if (sure && fresh.length && S.size() && !good.some(e => S.ids.has(e.i) || S.other.has(e.i))) { const t = good.map(e => e.t); if (!await sure({ n: fresh.length, from: t.reduce((a, b) => Math.min(a, b)), to: t.reduce((a, b) => Math.max(a, b)) })) return null; }
     if (fresh.length) { const kept = !db || await write('events', fresh, true); if (!kept && (must || !auto)) throw Object.assign(new Error(S.tight ? 'This device has no room for that record, so nothing has been changed.' : 'This browser did not store that record, so nothing has been changed. Close the app, open it again, and try once more.'), { full: true }); S.absorb(fresh); if (kept) post({ many: 1 }); else fresh.forEach(e => loose.set(e.i, e)); }
     /* What came out of a file, or from GitHub, has a copy already. So only what was here before still needs one. Nobody has said yet where a file that was picked by hand is kept (came). */
-    if (fresh.length && (!auto || S.kv.backup)) { const day = Math.min(PM.dayNumber(PM.now()), PM.dayNumber(Date.parse(d.saved)) || 1e9); await S.setKv('backup', Object.assign({ day, first: day, file: 1, came: 1 }, S.kv.backup, { n: S.size() - alone })); }
+    if (fresh.length && (!auto || S.kv.backup)) { const day = Math.min(PM.dayNumber(PM.now()), PM.dayNumber(Date.parse(d.saved)) || 1e9); await S.setKv('backup', Object.assign({ day, first: day, file: 1, came: 1 }, S.kv.backup, { n: S.size() - alone - loose.size })); }
     const newer = [], packs = []; let begun = 0, left = PM.installPack && Array.isArray(d.packs) ? d.packs.filter(p => {
       if (!p) return false; const mine = (S.kv.packs || {})[p.id], gone = (S.kv.removed || {})[p.id] || 0, age = p.added || 0; return !(mine ? age <= (mine.added || 0) : auto && gone && gone >= age);
     }) : [], n = -1;
@@ -229,6 +229,8 @@
         const old = same || !f.size ? '' : (await f.text()).trim(); if (old) { const r = await S.restore(old, true); n = r.added; if (r.cut && !link.ok && link.mark !== m) { S.setKv('link', { mark: m, read: r.read }); throw new Error(partial(r.read)); } }
         if (old) try { held = JSON.parse(old); delete held.events; } catch (e) { held = null; /* cut off */ }
         const now = S.backup(held); if (rest(now) !== (same ? wrote : old && rest(old))) { const w = await h.createWritable(); try { await w.write(now); await w.close(); } catch (e) { if (w.abort) w.abort().catch(() => { /* gone already */ }); throw e; } }   // an unchanged file is left alone, or a cloud folder would copy it every time
+        /* The file holds what came in from it just now, but this computer may not. Then it is not called safe. */
+        if (!await S.settle()) throw new Error(S.tight ? 'This computer has no room for what is in your backup file. Nothing is missing in the file. Make some room, and choose it again.' : 'This browser did not store what is in your backup file. Nothing is missing in the file. Close the app and open it again.');
         seen = mark(await h.getFile()); wrote = rest(now); F.state = 'on'; F.why = ''; if (!link.ok) S.setKv('link', { ok: 1 }); S.copied({ file: null });
       }
     } catch (e) { F.state = 'lost'; F.why = e.name === 'NotFoundError' ? 'The backup file has been moved or deleted.' : e.name === 'QuotaExceededError' ? 'There is no room left in the folder of the backup file.' : e.name && e.name !== 'Error' ? 'The backup file cannot be written right now. Perhaps another program is using it. The app tries again after the next session.' : e.message; }

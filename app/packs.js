@@ -14,7 +14,7 @@
     pack: { app: 't', format: 'n', id: 't', name: 'l', by: 'l', note: 'l', topics: 'topic[]', lessons: 'lesson[]', questions: 'question[]', asides: 'aside[]', clues: 'clue[]', books: 'books', units: 'unit[]', adopted: 'topic[]', added: 'n' },
     topic: { id: 't!', name: 'l!', blurb: 'l', region: 't!', at: 'n[]' }, unit: { subject: 's!', name: 'l!', note: 'l', lessons: 't[]!' },
     lesson: { id: 't!', subject: 's!', title: 'l!', minutes: 'n!', topics: 't[]!', steps: 'step[]!', experts: 'expert[]', cards: 'card[]', deeper: 'deeper[]', unit: 'l' },
-    question: { id: 't', topic: 't!', depth: 'n!', q: 't!', options: 't[]!', why: 't!' }, ask: { q: 't!', options: 't[]!', why: 't!' }, card: { q: 't!', a: 't!', o: 't[]', why: 't', p: 't', d: 'n', gone: 'b' },
+    question: { id: 't', topic: 't!', depth: 'n!', q: 't!', options: 't[]!', why: 't!', fresh: 'b', shown: 'b' }, ask: { q: 't!', options: 't[]!', why: 't!', shown: 'b' }, card: { q: 't!', a: 't!', o: 't[]', why: 't', p: 't', d: 'n', gone: 'b', shown: 'b' },
     aside: { id: 't!', topic: 't!', title: 'l!', p: 'P!', ask: 'ask', src: 'src' }, clue: { id: 't!', topic: 't!', clue: 't!', answers: 't[]!', how: 't!' },
     expert: { who: 'l!', text: 'P!', src: 'src' }, src: { label: 'l!', url: 't!' }, deeper: { title: 'l!', by: 'l', note: 't', url: 't' }, book: { title: 'l!', by: 'l!', note: 't', topics: 't[]', url: 't' },
     items: { list: 't[]!' }, quote: { quote: 't!', by: 't' }, fig: { cap: 't', bars: 'bar[]', of: 'n', line: 'bar', plot: 'plot', table: 'row[]', map: 'map', cards: 't[]', w: 't', args: 'x', span: 'x', at: 'x', tracks: 'x', tall: 'b' },
@@ -22,7 +22,7 @@
     map: { view: 'n[]!', layer: 't', items: 't[]', fill: 'x', marks: 'mark[]', lines: 'line[]', rivers: 'b', disputed: 'b', inset: 'inset' }, inset: { view: 'n[]!', corner: 't' }, mark: { key: 't', at: 'n[]', label: 't', tone: 't', dx: 'n', dy: 'n', below: 'b' }, line: { pts: 'n[][]!', label: 't', tone: 't', arrow: 'b', dash: 'b', w: 'n', where: 'n', dx: 'n', dy: 'n' }
   };
   const STEPS = {
-    predict: { q: 't!', options: 't[]!', why: 'W!', keep: 'b' }, ask: { q: 't!', options: 't[]!', why: 'W!', keep: 'b' }, type: { q: 't!', a: 't[]!', why: 'W!' }, solve: { q: 't!', ans: 't!', show: 't', tol: 'n', why: 'W!' }, estimate: { q: 't!', min: 'n!', max: 'n!', answer: 'n!', range: 'n[]', unit: 't', log: 'b', why: 'W!' },
+    predict: { q: 't!', options: 't[]!', why: 'W!', keep: 'b' }, ask: { q: 't!', options: 't[]!', why: 'W!', keep: 'b', shown: 'b' }, type: { q: 't!', a: 't[]!', why: 'W!' }, solve: { q: 't!', ans: 't!', show: 't', tol: 'n', why: 'W!' }, estimate: { q: 't!', min: 'n!', max: 'n!', answer: 'n!', range: 'n[]', unit: 't', log: 'b', why: 'W!' },
     order: { q: 't!', items: 't[]!', why: 'W!' }, read: { h: 't', p: 'P!', fig: 'fig' }, widget: { w: 't!', h: 't', p: 'P', after: 'P', args: 'x', span: 'x', at: 'x', tracks: 'x' }, explain: { q: 't!', points: 't[]!', why: 'W' }
   }; for (const t in STEPS) Object.assign(STEPS[t], { t: 't!', topic: 't', topics: 't[]', depth: 'n' }, 'q' in STEPS[t] ? { fig: 'fig', again: 'n' } : {});
   /* Other names that writers use for the same thing, and remarks that do no harm. */
@@ -99,7 +99,7 @@
       if (/<\/?(b|i|u|em|strong|br|p|sub|sup|ul|ol|li|h\d|a|span|div|img)\b[^>]*>/i.test(words)) bad(where, 'HTML is not used here. Write *italic* and **bold**: ' + short(s)); if (/\[[^\]]+\]\(https?:/.test(words)) bad(where, 'links do not work inside a text. A source goes into “src,” and a book into “deeper”: ' + short(s));
       if (/^\W*$/u.test(words.replace(/[\p{L}\p{N}]/gu, 'x')) && cut.length < 2 || /^\s*(undefined|null|NaN|\[object Object\])\s*$|\bTODO\b|\bTK\b|\?\?\?/.test(words)) bad(where, 'a placeholder was left in: ' + short(s));
       const b = words.match(BRITISH); if (b && !o.quote) warn(where, `British spelling “${b[0]}”`);
-      if (/ {2,}/.test(s)) warn(where, 'double space'); if (/\s[,.;:!?](\s|$)/.test(words)) warn(where, 'space before punctuation: ' + short(s)); if (/[.,][.,](?!\.)/.test(s.replace(/\.\.\./g, ''))) warn(where, 'double punctuation: ' + s.match(/.{0,20}[.,][.,].{0,10}/)[0]);
+      if (/ {2,}/.test(s)) warn(where, 'double space'); if (/\s[,.;:!?](\s|$)/.test(words)) warn(where, 'space before punctuation: ' + short(s)); const dots = s.replace(/\.\.\./g, '').replace(/\b([ap]\.m|etc|Jr|Sr|Inc|U\.S|D\.C)\.,/g, '$1,'); if (/[.,][.,](?!\.)/.test(dots)) warn(where, 'double punctuation: ' + dots.match(/.{0,20}[.,][.,].{0,10}/)[0]);
       if (/(^|\s)'|'(\s|$)|[A-Za-z]'[A-Za-z]|"/.test(words)) warn(where, 'straight quotation marks: ' + short(s)); if (/”[.,](?!\d)/.test(s)) warn(where, 'American style puts , and . inside the quotation marks: ' + short(s));
     };
     const shuffled = (where, s) => { if (ORDER.test(s) || LETTER.test(s)) bad(where, `the options are shuffled on the screen, so nothing may refer to their order: “${(s.match(ORDER) || s.match(LETTER))[0]}”`); else if (MAYBE.test(s)) warn(where, `does “${s.match(MAYBE)[0]}” refer to the order of the options? They are shuffled`); };
@@ -190,7 +190,7 @@
   PM.addPack = p => {
     p = JSON.parse(JSON.stringify(p)); PM.newNames(); const all = JSON.stringify(p); p.adopted = list(p.adopted).concat(mineOf().filter(c => all.includes(JSON.stringify(c.id))).map(c => ({ id: c.id, name: c.name, blurb: c.blurb, region: c.cluster, at: [c.x, c.y] })));   // also a topic that has become one of their own since
     for (const t of list(p.topics).concat(list(p.adopted))) if (!has(PM.topic, t.id) && has(PM.clusters, t.region)) { const c = PM.clusters[t.region]; PM.topics.push(PM.topic[t.id] = { id: t.id, name: t.name, blurb: (t.blurb || '').replace(/\.$/, ''), subject: c.subject, cluster: t.region }); c.topics.push(t.id); PM.byTopic[t.id] = []; PM.layout[t.id] = t.at; }
-    for (const q of asked(p)) { PM.questions.push(PM.question[q.id] = { id: q.id, topic: q.topic, depth: q.depth, q: q.q, options: q.options, why: q.why }); PM.byTopic[q.topic].push(q.id); }
+    for (const q of asked(p)) { PM.questions.push(PM.question[q.id] = Object.assign({ id: q.id, topic: q.topic, depth: q.depth, q: q.q, options: q.options, why: q.why }, q.fresh ? { fresh: true } : null, q.shown ? { shown: true } : null)); PM.byTopic[q.topic].push(q.id); }
     list(p.lessons).forEach(PM.addLesson); list(p.asides).forEach(PM.addAside); for (const c of list(p.clues)) PM.clues.push(PM.clue[c.id] = c); for (const f in p.books || {}) (PM.books[f] = PM.books[f] || []).push(...p.books[f]);
     const placed = new Set(); for (const u of list(p.units)) { (PM.programs[u.subject] = PM.programs[u.subject] || []).push({ name: u.name, note: u.note, items: u.lessons.map(i => 'L:' + i) }); u.lessons.forEach(i => placed.add(i)); }
     for (const s of PM.subjects) { const rest = list(p.lessons).filter(l => l.subject === s.id && !placed.has(l.id)); if (rest.length) (PM.programs[s.id] = PM.programs[s.id] || []).push({ name: p.name, note: p.note, items: rest.map(l => 'L:' + l.id) }); }

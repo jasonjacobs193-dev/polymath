@@ -26,12 +26,13 @@ globalThis.PM = {
     }
   };
 
-  /* rows: "topic.n | depth 1-5 | question | right answer | wrong | wrong | wrong | why" */
+  /* rows: "topic.n | depth 1-5 | question | right answer | wrong | wrong | wrong | why"
+     Two marks can stand behind the depth. new: a new case that has to be solved, not remembered. shown: the question makes no sense without its choices. */
   PM.addQuestions = rows => {
     for (const l of lines(rows)) {
       const p = l.split('|').map(x => x.trim());
       const topic = p[0].slice(0, p[0].lastIndexOf('.'));
-      const q = put(PM.questions, PM.question, { id: p[0], topic, depth: +p[1], q: p[2], options: p.slice(3, -1), why: p[p.length - 1] });
+      const [depth, ...marks] = p[1].split(' '), q = put(PM.questions, PM.question, { id: p[0], topic, depth: +depth, q: p[2], options: p.slice(3, -1), why: p[p.length - 1] }); if (marks.includes('new')) q.fresh = true; if (marks.includes('shown')) q.shown = true;
       (PM.byTopic[topic] = PM.byTopic[topic] || []).push(q.id);
     }
   };
@@ -39,6 +40,12 @@ globalThis.PM = {
   PM.addLesson = l => put(PM.lessons, PM.lesson, l);
   /* Every math question is a fresh problem, so solving even an easy one is more than recognizing it: 1 and 2 count as depth 3, 3 and 4 as depth 4. */
   PM.addSkill = s => put(PM.skills, PM.skill, Object.assign(s, { depth: [0, 3, 3, 4, 4, 5][s.depth] }));
+  /* Questions that ask what a result means: { skill: [[question, right, wrong, wrong, wrong, why, { fig, shown }], ...] } */
+  PM.addIdeas = all => { for (const [id, list] of Object.entries(all)) if (PM.skill[id]) PM.skill[id].ideas = (PM.skill[id].ideas || []).concat(list.map(([q, a, b, c, d, why, more]) => Object.assign({ q, options: [a, b, c, d], why: [why] }, more))); };
+  /* More kinds of problems for a skill: { skill: { share: 0.6, kinds: [r => ({ q, ans | options, show, why, fig }), ...] } }. share: how often one of them comes, from 0 to 1. */
+  PM.addProblems = all => { for (const [id, { share, kinds }] of Object.entries(all)) { const S = PM.skill[id]; if (!S) continue; const old = S.gen; S.gen = r => r.next() < share ? r.pick(kinds)(r) : old(r); } };
+  /* A figure for the page of a skill: { skill: { w: ['unitcircle'] } } for a widget, or { skill: { fig: { plot: {...} } } } for a graph. */
+  PM.addFigures = all => { for (const [id, x] of Object.entries(all)) if (PM.skill[id]) Object.assign(PM.skill[id].teach, x); };
   PM.addAside = a => put(PM.asides, PM.aside, a);
 
   /* rows: "id | topic | clue | answer; other accepted answers | how you could have worked it out" */
@@ -121,6 +128,8 @@ globalThis.PM = {
   PM.rich = s => bound(PM.formulas(s)).map((part, i) => i % 2
     ? pieces(part[1]).map((x, k, all) => tied(k ? '' : part[0], x, k === all.length - 1 ? part[2] : '')).join('<wbr>')
     : PM.esc(part.replace(/(\p{L})'(?=\p{L})/gu, '$1’')).replace(/\((?=[^()]{3,30}\))(?=[^()]*\b[A-Z]{2,}\b)(?=[^()]*(?:[a-z]-[A-Z]|[A-Z]-[a-z]))[A-Za-z’ -]+\)[.,;:]?/g, '<span class="sound">$&</span>') /* how a name sounds, as in (oo-guh-REET) */.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')).join('');
+  /* a line with its period, unless it ends with a mark of its own */
+  PM.ended = s => s + (/[.!?]$/.test(s) ? '' : '.');
   PM.plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
 
   /* ---------- typed words ---------- */
@@ -167,7 +176,7 @@ globalThis.PM = {
     const left = (/\d/.test(w) ? t : t.replace(/^1 /, '')).split(' '), bare = x => /(^| )[a-z]/.test(w) ? x.replace(/^(\d+)(st|nd|rd|th)$/, '$1') : x, at = []; let rest = w.split(' ').filter(x => x !== 'and' || left.includes(x)); if (!rest.join('')) return false;
     for (const f of [(a, b) => a === b, (a, b) => bare(a) === bare(b), near]) rest = rest.filter(x => { const i = left.findIndex(y => y != null && f(y, x)); if (i < 0) return true; if (/\d/.test(x) || COMPASS.has(x)) at.push(i); left[i] = null; return false; });
     if (rest.length || at.some((x, i) => i && x < at[i - 1])) return false; const more = left.filter(x => x != null); if (name && more.length && land().has(more.join(' ')) && !land().has(w)) return true;
-    return more.every(x => !TURNS.has(x) && !COMPASS.has(x) && x !== 'and' && (KINDS.has(x) || (name && (TITLES.has(x) || /^[a-z]$/.test(x))) || asked.has(x) || asked.has(x + 's') || (/s$/.test(x) && asked.has(x.slice(0, -1))) || (/^1\d{3}$|^20\d\d$/.test(x) && !/\d/.test(w))));
+    return more.every(x => !TURNS.has(x) && !COMPASS.has(x) && x !== 'and' && (KINDS.has(x) || (name && (TITLES.has(x) && !(x === 'general' && /\brelativ/.test(w)) /* the general theory is not the special one */ || /^[a-z]$/.test(x))) || asked.has(x) || asked.has(x + 's') || (/s$/.test(x) && asked.has(x.slice(0, -1))) || (/^1\d{3}$|^20\d\d$/.test(x) && !/\d/.test(w))));
   };
   /* Typed answers: forgiving about accents, "the", the way numbers are written, the order of the words and small slips of spelling. Strict about short words, numbers and directions, and about any word that would be another answer:
      Zambia for Gambia, Guinea-Bissau for Bissau, or, in a lesson that speaks of both, exothermic for endothermic. */

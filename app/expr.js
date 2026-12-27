@@ -229,7 +229,7 @@
       if (c === '{') { i++; const r = row('}'); close(); return `<mrow>${r}</mrow>`; }
       if (c === '\\') {
         i++; const m = /^([a-zA-Z]+|[,;:! |{}%$&#_])/.exec(src.slice(i)); if (!m) { say('a \\ with nothing after it'); return ''; } const w = m[1]; i += w.length;
-        if (w === 'frac' || w === 'dfrac' || w === 'tfrac') { const a = group(), b = group(); return `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`; }
+        if (w === 'frac' || w === 'dfrac' || w === 'tfrac') { const a = group(), b = group(); return `<mfrac${w === 'dfrac' ? ' displaystyle="true"' : ''}><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`; }
         if (w === 'binom') { const a = group(), b = group(); return `<mrow>${mo('(', ' stretchy="true"')}<mfrac linethickness="0"><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>${mo(')', ' stretchy="true"')}</mrow>`; }
         if (w === 'sqrt') { ws(); if (src[i] === '[') { let j = src.indexOf(']', i); if (j < 0) { say('a [ without its ]'); j = src.length; } const idx = src.slice(i + 1, j); i = j + 1; return `<mroot><mrow>${group()}</mrow><mn>${PM.esc(idx)}</mn></mroot>`; } return `<msqrt>${group()}</msqrt>`; }
         if (w === 'text') return `<mtext>${PM.esc(raw().replace(/\\([$%&#_{}])/g, '$1'))}</mtext>`; if (w === 'displaystyle') return '';

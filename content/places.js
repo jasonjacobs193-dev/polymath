@@ -406,7 +406,7 @@ tasman-sea|Tasman Sea||Separates Australia from New Zealand.|au` });
   add({ id: 'chokepoints', name: 'Straits and canals', topic: 'geo-seas', layer: 'points', view: [-90, -58, 195, 70], zoomBy: { eu: [-12, 27, 45, 62], in: [30, 0, 110, 34], am: [-95, -58, -45, 25], be: [150, 50, 220, 72] }, rows: `
 gibraltar|Strait of Gibraltar; Gibraltar||The Mediterranean’s gate to the Atlantic.|eu|-5.6,35.95
 bosporus|Bosporus; Bosphorus; Turkish Straits||The Black Sea’s only exit, through the middle of Istanbul.|eu|29.05,41.12
-suez|Suez Canal; Suez||Opened in 1869, it cut the sea route from Europe to India by thousands of kilometers.|eu|32.35,30.6
+suez|Suez Canal; Suez||Opened in 1869, it cut the sea route from Europe to India by thousands of miles.|eu|32.35,30.6
 bab-el-mandeb|Bab el-Mandeb; Bab el Mandeb||The southern door of the Red Sea; its name means “gate of tears.”|in|43.35,12.6
 hormuz|Strait of Hormuz; Hormuz||In ordinary times about a fifth of the world’s oil passes through it. In 2026, war choked the traffic.|in|56.4,26.55
 malacca|Strait of Malacca; Malacca||The shortest route between the Indian Ocean and East Asia.|in|100.6,3.2
