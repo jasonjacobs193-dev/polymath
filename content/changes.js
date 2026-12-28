@@ -36,6 +36,10 @@ PM.releases = [
     'The math test now also asks what things mean, lets you read graphs and turn sentences into equations, and ends with one page in plain words. It says “probably known” where it did not ask.',
     'The questions of the other six tests come a few at a time with your recall. If all your answers are right, the result is 100.',
     'The math pages have many new kinds of problems, more drawings and six new skills. After a typical slip they say what probably happened.'
+  ] },
+  { n: 6, date: '2026-12-27', title: 'Names, and the ideas behind the answers', p: [
+    'Explanations now say what a thing is called. More than a thousand of them have been filled out with the names of nerves, laws, treaties, effects and people that they only described before.',
+    'Under many answers there is a new button, “Explain this.” It opens a short explanation of the idea, for when you had the right answer but do not quite see why it is right.'
   ] }
 ];
 PM.changes = [
